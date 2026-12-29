@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Build artifacts
+/dist/
+/build/out/
+/build/tmp/
+/artifacts/
+*.vpkg
+*.img
+*.ext4
+*.squashfs
+*.cpio*
+*.tar
+*.tar.gz
+*.zip
+
+# Local/host generated
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Large Sony GPL source (keep locally, do not commit)
+/evidence/sony_gpl/dsc_w290_kernel/
+/evidence/sony_gpl/dsc_w290_linux_kernel.tar.gz
+
+# IDE
+.vscode/
+.idea/

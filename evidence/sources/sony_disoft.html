@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="none">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta property="og:url" content="https://creatorscloud.sony.net/catalog/index.html">
+<meta property="og:image" content="https://creatorscloud.sony.net/catalog/assets/ogp/ogp.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon-precomposed" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/android-chrome-192x192.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><script src="/catalog/assets/js/lib/jquery-3.7.0.min.js"></script>
+<script src="/catalog/assets/js/main.js?_=20261203122557"></script>
+<script>
+
+const ck_locale = ls_get('locale');
+
+var localeList =  JSON.parse('["en-ae","ar-ae","es-ag","en-ag","es-ai","en-ai","en-al","en-am","en-ao","es-ar","en-ar","de-at","en-au","es-aw","en-aw","en-az","en-ba","es-bb","en-bb","en-bd","de-be","fr-be","nl-be","en-bf","en-bg","en-bh","ar-bh","en-bj","es-bm","en-bm","en-bn","es-bo","en-bo","pt-br","es-bs","en-bs","en-bt","en-bw","en-by","es-bz","en-bz","en-ca","fr-ca","en-cd","de-ch","fr-ch","it-ch","en-ci","es-cl","en-cl","en-cm","zh-hans-cn","es-co","es-cr","en-cv","en-cy","cs-cz","en-cz","de-de","en-dk","es-dm","en-dm","es-do","en-do","en-dz","es-ec","en-ee","en-eg","es-es","en-fi","en-fj","en-fm","fr-fr","en-ga","en-gb","es-gd","en-gd","en-ge","en-gh","en-gm","en-gr","es-gt","en-gt","en-gw","es-gy","en-gy","en-hk","zh-hans-hk","zh-hant-hk","es-hn","en-hn","en-hr","es-ht","en-ht","en-hu","id-id","en-id","en-ie","en-il","en-in","en-is","it-it","es-jm","en-jm","en-jo","ja-jp","en-ke","en-kg","en-kh","es-kn","en-kn","en-kr","ko-kr","en-kw","ar-kw","es-ky","en-ky","ru-kz","en-la","en-lb","ar-lb","es-lc","en-lc","en-li","en-lk","en-lr","en-lt","de-lu","fr-lu","en-lv","en-ma","en-md","en-mg","en-mk","en-ml","en-mm","en-mn","zh-hant-mo","en-mo","en-mr","es-ms","en-ms","en-mt","en-mu","en-mw","es-mx","en-my","en-mz","en-na","en-ne","en-ng","es-ni","en-ni","nl-nl","no-no","en-no","en-np","en-nz","en-om","ar-om","es-pa","es-pe","en-pg","en-ph","en-pk","en-pl","pl-pl","pt-pt","en-pt","en-pw","es-py","en-py","en-qa","ar-qa","en-ro","en-rs","ru-ru","en-rw","en-sa","ar-sa","en-sb","en-sc","sv-se","en-sg","en-si","en-sk","en-sl","en-sn","es-sr","en-sr","en-st","es-sv","en-sv","es-sx","en-sx","en-sz","es-tc","en-tc","en-td","en-tg","en-th","th-th","en-tj","en-tm","en-tn","tr-tr","es-tt","en-tt","en-tw","zh-hant-tw","en-tz","en-ua","en-ug","en-us","es-uy","en-uy","en-uz","es-vc","en-vc","es-ve","es-vg","en-vg","en-vn","vi-vn","en-ye","en-za","en-zm","en-zw"]');
+let location_path, locale;
+
+let localeCandidates = [ck_locale, getBrowserLocale()];
+for (let i = 0; i < localeCandidates.length; i++) {
+  let candidate = localeCandidates[i];
+  if (candidate && candidate.indexOf('-') === -1) {
+    candidate = getLocaleFromLang(candidate) || candidate;
+  }
+  if (candidate && localeList.includes(candidate)) {
+    locale = candidate;
+    break;
+  }
+}
+
+let url = '/catalog/en-us/language.html';
+if (locale) {
+  if (location.pathname.indexOf('creatorsapp') != -1) {
+    location_path = '/catalog/' + locale + '/creatorsapp/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('mastercut') != -1) {
+    location_path = '/catalog/' + locale + '/mastercut/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('transfer') != -1) {
+    location_path = '/catalog/' + locale + '/transfer/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('ie-desktop') != -1) {
+    location_path = '/catalog/' + locale + '/ie-desktop/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('ie-mobile') != -1) {
+    location_path = '/catalog/' + locale + '/ie-mobile/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('visualstory') != -1) {
+    location_path = '/catalog/' + locale + '/visualstory/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('monitorcontrol') != -1) {
+    location_path = '/catalog/' + locale + '/monitorcontrol/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('cameraupgrade') != -1) {
+    location_path = '/catalog/' + locale + '/cameraupgrade/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('catalyst') != -1) {
+    location_path = '/catalog/' + locale + '/catalyst/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('servicearea.html') != -1) {
+    location_path = '/catalog/' + locale + '/servicearea.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('sitemap.html') != -1) {
+    location_path = '/catalog/' + locale + '/sitemap.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('language.html') != -1) {
+    location_path = '/catalog/' + locale + '/language.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('trademark.html') != -1) {
+    location_path = '/' + locale + '/trademark.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('licenses.html') != -1) {
+    location_path = '/' + locale + '/licenses.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('catalog') != -1) {
+    location_path = '/catalog/' + locale + '/index.html';
+    url = location_path + getLocationSuffix();
+  } else if(location.pathname.indexOf('linkpolicy.html') != -1) {
+    location_path = '/' + locale + '/linkpolicy.html';
+    url = location_path + getLocationSuffix();
+  }
+
+  location.href = url;
+}
+
+</script>
+</head>
+<body>
+</body>
+</html>
