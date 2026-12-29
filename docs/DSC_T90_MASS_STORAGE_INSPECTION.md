@@ -5,18 +5,18 @@
 
 ## 1) USB device identified
 
-- `lsusb`: `054c:0340 Sony Corp. DSC-T90`, serial `D47A602295A7`, USB 2.0 High Speed (480 Mbps), `bcdDevice 4.00`, Mass Storage class `8/5/80` (SFF-8070i), bulk endpoints `0x81 IN` / `0x02 OUT` (512B), self-powered, 2mA.
+- `lsusb`: `054c:0340 Sony Corp. DSC-T90`, serial `[REDACTED]`, USB 2.0 High Speed (480 Mbps), `bcdDevice 4.00`, Mass Storage class `8/5/80` (SFF-8070i), bulk endpoints `0x81 IN` / `0x02 OUT` (512B), self-powered, 2mA.
 - Matches previously observed DSC-T90 MSC mode (same VID/PID/serial family).
 
 ## 2) Block device / filesystem / mount
 
 | Field | Observed |
 |---|---|
-| Block device | `/dev/sdb` (removable USB disk), model `Sony DSC-T90`, serial `D47A602295A7` |
+| Block device | `/dev/sdb` (removable USB disk), model `Sony DSC-T90`, serial `[REDACTED]` |
 | Partition | `/dev/sdb1`, 1.9G |
 | Filesystem | VFAT (`vfat`) |
 | Label | none observed |
-| Mount point | `/run/media/tejas/disk` (already mounted by system automount) |
+| Mount point | `/run/media/[user]/disk` (already mounted by system automount) |
 | Mount options observed | `rw,nosuid,nodev,relatime,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,showexec,utf8,flush,errors=remount-ro` |
 | Capacity/usage | 1.9G total, 98M used, 1.8G avail (6%) |
 | RO flag (lsblk) | device/partition reported `RO=0` (removable media), but no write/remount operation performed by inspection |
@@ -65,7 +65,7 @@ Results:
 - **No Linux rootfs/app-launch mechanism evidence found.**
 
 ## 6) What this inspection proves
-- The connected DSC-T90 (serial `D47A602295A7`) exposes a USB Mass Storage device (`054c:0340`) with a 1.9G VFAT partition containing standard Sony user-media folders (`DCIM`, `MP_ROOT`, `AVF_INFO`, Memory Stick indicator files).
+- The connected DSC-T90 (serial `[REDACTED]`) exposes a USB Mass Storage device (`054c:0340`) with a 1.9G VFAT partition containing standard Sony user-media folders (`DCIM`, `MP_ROOT`, `AVF_INFO`, Memory Stick indicator files).
 - The exposed volume is user/media storage content only, suitable for photos/videos; no VodaUI app, no package, no launch/config, no firmware update, no Linux rootfs evidence was present.
 - Inspection was read-only (no writes/remount/format/delete/commands to device).
 
