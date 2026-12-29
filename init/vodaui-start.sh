@@ -38,15 +38,18 @@ wait_for_socket() {
 }
 
 start_daemon() {
-  if ! command -v python3 >/dev/null 2>&1; then
-    log "service_daemon skipped: python3 not found"
-    return 1
-  fi
-  ROOT_DIR="${VODAUI_PROJECT_ROOT:-/usr/share/vodaui}"
-  if [ -d "$ROOT_DIR" ]; then
-    start_service service_daemon sh -lc "cd '$ROOT_DIR' && PYTHONPATH='$ROOT_DIR' python3 -m system.service_daemon --socket '$SOCK' --data-dir '$DATA_DIR'"
+  if command -v vodaui-serviced >/dev/null 2>&1; then
+    start_service service_daemon vodaui-serviced --socket "$SOCK" --data-dir "$DATA_DIR"
+  elif command -v python3 >/dev/null 2>&1; then
+    ROOT_DIR="${VODAUI_PROJECT_ROOT:-/usr/share/vodaui}"
+    if [ -d "$ROOT_DIR" ]; then
+      start_service service_daemon sh -lc "cd '$ROOT_DIR' && PYTHONPATH='$ROOT_DIR' python3 -m system.service_daemon --socket '$SOCK' --data-dir '$DATA_DIR'"
+    else
+      start_service service_daemon python3 -m system.service_daemon --socket "$SOCK" --data-dir "$DATA_DIR"
+    fi
   else
-    start_service service_daemon python3 -m system.service_daemon --socket "$SOCK" --data-dir "$DATA_DIR"
+    log "service_daemon skipped: no vodaui-serviced and no python3"
+    return 1
   fi
   if wait_for_socket; then
     log "service_daemon ready socket=$SOCK"

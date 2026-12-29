@@ -8,7 +8,7 @@ DTB="${2:-$ROOT/artifacts/kernel-qemu/vexpress-v2p-ca9.dtb}"
 INITRD="${3:-$ROOT/artifacts/rootfs/vodaui-rootfs-armhf.cpio.gz}"
 LOG="$OUT/qemu-boot.log"
 
-timeout 45s qemu-system-arm \
+timeout 60s qemu-system-arm \
   -M vexpress-a9 \
   -m 256M \
   -kernel "$KERNEL" \
@@ -19,11 +19,12 @@ timeout 45s qemu-system-arm \
   -monitor none \
   -serial stdio | tee "$LOG" || true
 
-if grep -q "VodaUI boot complete" "$LOG"; then
-  echo "BOOT_OK" | tee "$OUT/boot-status.txt"
-  exit 0
-else
-  echo "BOOT_FAIL" | tee "$OUT/boot-status.txt"
-  echo "Boot marker not found" >&2
-  exit 1
-fi
+echo "--- guest markers ---"
+for m in "VodaUI boot complete" GUEST_INIT_OK GUEST_SOCKET_OK GUEST_HEALTH_OK GUEST_SETTINGS_OK GUEST_APP_LAUNCH_OK GUEST_INPUT_OK GUEST_RESTART_OK GUEST_SELFTEST_DONE; do
+  if grep -q "$m" "$LOG"; then echo "MARKER_OK:$m"; else echo "MARKER_MISSING:$m"; fi
+done
+
+for m in "VodaUI boot complete" GUEST_INIT_OK GUEST_HEALTH_OK GUEST_SETTINGS_OK GUEST_APP_LAUNCH_OK GUEST_INPUT_OK GUEST_RESTART_OK GUEST_SELFTEST_DONE; do
+  grep -q "$m" "$LOG" || { echo "BOOT_FAIL:$m" | tee "$OUT/boot-status.txt"; exit 1; }
+done
+echo "BOOT_OK" | tee "$OUT/boot-status.txt"
