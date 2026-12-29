@@ -176,10 +176,41 @@ static void add_notification(const char *app,const char *title,const char *body)
     Notif *n=&notifs[notif_count++]; n->id=next_notif++; strncpy(n->app,app,sizeof(n->app)-1); strncpy(n->title,title,sizeof(n->title)-1); strncpy(n->body,body,sizeof(n->body)-1);
 }
 
-static void save_settings(){
+static const char* settings_path(char *out, size_t n){
     const char *home=getenv("HOME"); if(!home) home="/tmp";
-    char dir[256]; snprintf(dir,sizeof(dir),"%s/.voneui",home); mkdir(dir,0755);
-    char path[300]; snprintf(path,sizeof(path),"%s/settings.json",dir);
+    snprintf(out,n,"%s/.voneui",home); mkdir(out,0755);
+    snprintf(out,n,"%s/.voneui/settings.json",home);
+    return out;
+}
+static void load_settings(){
+    char path[300]; settings_path(path,sizeof(path));
+    FILE *f=fopen(path,"r"); if(!f) return;
+    fseek(f,0,SEEK_END); long sz=ftell(f); fseek(f,0,SEEK_SET);
+    if(sz<=0||sz>65536){ fclose(f); return; }
+    char *buf=(char*)malloc(sz+1); if(!buf){ fclose(f); return; }
+    fread(buf,1,sz,f); buf[sz]=0; fclose(f);
+    if(strstr(buf,"\"theme\": \"dark\"")) dark=1;
+    if(strstr(buf,"\"theme\": \"light\"")) dark=0;
+    if(strstr(buf,"\"mute\": true")) mute=1;
+    if(strstr(buf,"\"mute\": false")) mute=0;
+    char *p;
+    if((p=strstr(buf,"\"volume\":"))){ volume=atoi(p+9); if(volume<0)volume=0; if(volume>100)volume=100; }
+    if((p=strstr(buf,"\"brightness\":"))){ brightness=atoi(p+13); if(brightness<0)brightness=0; if(brightness>100)brightness=100; }
+    if(strstr(buf,"\"accent\": \"Green\"")) accent_idx=1;
+    else if(strstr(buf,"\"accent\": \"Orange\"")) accent_idx=2;
+    else if(strstr(buf,"\"accent\": \"Purple\"")) accent_idx=3;
+    else if(strstr(buf,"\"accent\": \"Rose\"")) accent_idx=4;
+    else if(strstr(buf,"\"accent\": \"Blue\"")) accent_idx=0;
+    char *b;
+    if((b=strstr(buf,"\"power\":"))) sscanf(b,"\"power\": \"%31[^\"]\"", map_power);
+    if((b=strstr(buf,"\"shutter\":"))) sscanf(b,"\"shutter\": \"%31[^\"]\"", map_shutter);
+    if((b=strstr(buf,"\"zoom_in\":"))) sscanf(b,"\"zoom_in\": \"%31[^\"]\"", map_zoom_in);
+    if((b=strstr(buf,"\"zoom_out\":"))) sscanf(b,"\"zoom_out\": \"%31[^\"]\"", map_zoom_out);
+    if((b=strstr(buf,"\"media_view\":"))) sscanf(b,"\"media_view\": \"%31[^\"]\"", map_media);
+    free(buf);
+}
+static void save_settings(){
+    char path[300]; settings_path(path,sizeof(path));
     FILE *f=fopen(path,"w"); if(!f) return;
     fprintf(f,"{\n  \"appearance\": {\"theme\": \"%s\", \"accent\": \"%s\", \"wallpaper\": \"%s\", \"animations\": %s},\n",
         dark?"dark":"light", accent_names[accent_idx], wallpaper, animations?"true":"false");
@@ -365,6 +396,7 @@ int main(int argc, char **argv){
     win = SDL_CreateWindow("VoneUI", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, W*2, H*2, SDL_WINDOW_SHOWN);
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
     SDL_RenderSetLogicalSize(ren, W, H);
+    load_settings();
     add_notification("System","Welcome to VoneUI","First-release shell running.");
     add_notification("Vonitors","Battery unknown","No reliable battery reading.");
     while(running){
