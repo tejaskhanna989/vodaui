@@ -1,10 +1,10 @@
 # Button Mapping
 
-Default mappings (implemented in VoneUI input service model):
+Default mappings (implemented in VodaUI input service model):
 
 | Physical control | Default action |
 |---|---|
-| Power button | Open VoneUI Power Menu |
+| Power button | Open VodaUI Power Menu |
 | Shutter button | Toggle screen off / wake |
 | Zoom rocker (+) | Volume up |
 | Zoom rocker (-) | Volume down |

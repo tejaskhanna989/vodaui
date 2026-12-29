@@ -1,4 +1,4 @@
-# VoneUI DSC-T90 kernel config fragment (based on Sony GPL evidence; not a complete bootable config)
+# VodaUI DSC-T90 kernel config fragment (based on Sony GPL evidence; not a complete bootable config)
 CONFIG_ARCH_CXD4115=y
 CONFIG_CPU_ARM11MP=y
 CONFIG_ARM_V6K=y

@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vonepkg.device import detect_devices, find_devices, require_voneui_device
-from vonepkg.errors import DeviceError
+from vodapkg.device import detect_devices, find_devices, require_vodaui_device
+from vodapkg.errors import DeviceError
 
 
 def make_sysfs_device(root: Path, name: str, vid: str, pid: str, product: str,
@@ -32,12 +32,12 @@ class DeviceTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "usb"
         self.root.mkdir()
-        self.prev = os.environ.pop("VONEUI_USB_ID", None)
+        self.prev = os.environ.pop("VODAUI_USB_ID", None)
 
     def tearDown(self):
         self.tmp.cleanup()
         if self.prev is not None:
-            os.environ["VONEUI_USB_ID"] = self.prev
+            os.environ["VODAUI_USB_ID"] = self.prev
 
     def test_sony_msc_detection(self):
         make_sysfs_device(self.root, "3-1.3", "054c", "0340", "DSC-T90", "D47A602295A7",
@@ -48,26 +48,26 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(d.kind, "sony_original")
         self.assertEqual(d.usb_mode, "mass_storage")
         self.assertEqual(d.serial, "D47A602295A7")
-        self.assertFalse(d.supports_vonepkg_install)
+        self.assertFalse(d.supports_vodapkg_install)
         self.assertIn("Original Sony", " ".join(d.notes))
         with self.assertRaises(DeviceError) as ctx:
-            require_voneui_device(sysfs_root=self.root)
-        self.assertIn("no VoneUI installation service", str(ctx.exception))
+            require_vodaui_device(sysfs_root=self.root)
+        self.assertIn("no VodaUI installation service", str(ctx.exception))
 
     def test_sony_ptp_detection(self):
         make_sysfs_device(self.root, "3-1.3", "054c", "0343", "DSC-T90",
                           interfaces=[("06", "01")])
         d = detect_devices(self.root)[0]
         self.assertEqual(d.usb_mode, "ptp")
-        self.assertFalse(d.supports_vonepkg_install)
+        self.assertFalse(d.supports_vodapkg_install)
 
-    def test_voneui_device_detection(self):
-        os.environ["VONEUI_USB_ID"] = "1234:abcd"
-        make_sysfs_device(self.root, "1-2", "1234", "abcd", "VoneUI Device", "VONEUI001",
+    def test_vodaui_device_detection(self):
+        os.environ["VODAUI_USB_ID"] = "1234:abcd"
+        make_sysfs_device(self.root, "1-2", "1234", "abcd", "VodaUI Device", "VODAUI001",
                           [("06", "00"), ("ff", "00")])
-        d = require_voneui_device(sysfs_root=self.root)
-        self.assertEqual(d.kind, "voneui")
-        self.assertTrue(d.supports_vonepkg_install)
+        d = require_vodaui_device(sysfs_root=self.root)
+        self.assertEqual(d.kind, "vodaui")
+        self.assertTrue(d.supports_vodapkg_install)
         self.assertEqual(len(d.interfaces), 2)
 
     def test_serial_filter(self):

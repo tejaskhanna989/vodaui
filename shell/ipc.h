@@ -1,5 +1,5 @@
-#ifndef VONEUI_IPC_H
-#define VONEUI_IPC_H
+#ifndef VODAUI_IPC_H
+#define VODAUI_IPC_H
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,7 +8,7 @@
 #include <sys/un.h>
 #include <errno.h>
 
-static int voneui_ipc_call(const char *sock_path, const char *method, const char *params_json, char *out, size_t out_sz){
+static int vodaui_ipc_call(const char *sock_path, const char *method, const char *params_json, char *out, size_t out_sz){
     if(!sock_path || !*sock_path) return -1;
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if(fd < 0) return -1;
@@ -33,7 +33,7 @@ static int voneui_ipc_call(const char *sock_path, const char *method, const char
     return (n>0)?0:-1;
 }
 
-static int voneui_ipc_ok(const char *resp){
+static int vodaui_ipc_ok(const char *resp){
     return resp && strstr(resp, "\"ok\": true") != NULL;
 }
 #endif

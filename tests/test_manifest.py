@@ -1,11 +1,11 @@
-"""vonepkg.toml manifest validation tests."""
+"""vodapkg.toml manifest validation tests."""
 
 import tempfile
 import unittest
 from pathlib import Path
 
-from vonepkg.errors import ManifestError, ValidationError
-from vonepkg.manifest import load_source_manifest, parse_dependency_string, validate_manifest
+from vodapkg.errors import ManifestError, ValidationError
+from vodapkg.manifest import load_source_manifest, parse_dependency_string, validate_manifest
 from tests.helpers import make_icon, make_native_app
 
 
@@ -23,7 +23,7 @@ class ManifestTests(unittest.TestCase):
         make_icon(src / "assets" / "icon.png")
         (src / "src").mkdir(exist_ok=True)
         (src / "src" / "main.c").write_text("int main(void){return 0;}\n", encoding="utf-8")
-        (src / "vonepkg.toml").write_text(text, encoding="utf-8")
+        (src / "vodapkg.toml").write_text(text, encoding="utf-8")
         return src
 
     def test_valid_manifest(self):
@@ -32,7 +32,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(m.id, "com.example.demo")
         self.assertEqual(m.version, "1.0.0")
         self.assertEqual(m.build_type, "native")
-        self.assertEqual(m.voneui_version, ">=0.1.0")
+        self.assertEqual(m.vodaui_version, ">=0.1.0")
 
     def test_missing_manifest(self):
         with self.assertRaises(ManifestError):

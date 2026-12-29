@@ -1,6 +1,6 @@
 # Applications
 
-All 12 built-in apps are present in the VoneUI catalog and have service/runtime backends:
+All 12 built-in apps are present in the VodaUI catalog and have service/runtime backends:
 
 Vallery, Vettings, Vontrol Center, View, Vudio, Viles, Votes, Valendar, Vath, Vext, Vransfer, Vonitor.
 

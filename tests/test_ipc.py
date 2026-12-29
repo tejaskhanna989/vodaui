@@ -5,7 +5,7 @@ from system.ipc_client import call
 class IPCTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.sock = Path(self.tmp.name)/'voneui.sock'
+        self.sock = Path(self.tmp.name)/'vodaui.sock'
         self.data = Path(self.tmp.name)/'data'
         self.proc = subprocess.Popen(['python3','-m','system.service_daemon','--socket',str(self.sock),'--data-dir',str(self.data)], cwd=str(Path(__file__).resolve().parents[1]), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         for _ in range(50):
@@ -37,13 +37,13 @@ class IPCTests(unittest.TestCase):
         self.assertEqual(r['result']['media_view'], 'open_camera')
 
     def test_notifications_power_apps(self):
-        r = call(self.sock, 'notifications.push', {'app_id':'com.voneui.vonitor','title':'Hi','body':'there'})
+        r = call(self.sock, 'notifications.push', {'app_id':'com.vodaui.vonitor','title':'Hi','body':'there'})
         self.assertTrue(r['ok'])
         r = call(self.sock, 'notifications.list')
         self.assertEqual(len(r['result']), 1)
         r = call(self.sock, 'power.action', {'action':'sleep'})
         self.assertEqual(r['result']['status'], 'ok')
-        r = call(self.sock, 'apps.launch', {'app_id':'com.voneui.view'})
+        r = call(self.sock, 'apps.launch', {'app_id':'com.vodaui.view'})
         self.assertEqual(r['result']['name'], 'View')
 
 if __name__ == '__main__':

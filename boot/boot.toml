@@ -10,4 +10,4 @@ no_partition_write = true
 no_bootloader_modification = true
 
 [notes]
-message = "Boot chain is documented from evidence; no VoneUI boot image is emitted or flashed."
+message = "Boot chain is documented from evidence; no VodaUI boot image is emitted or flashed."

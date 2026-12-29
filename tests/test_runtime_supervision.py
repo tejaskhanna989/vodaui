@@ -10,14 +10,14 @@ class RuntimeSupervisionTests(unittest.TestCase):
             td=Path(td)
             env=os.environ.copy()
             env.update({
-                'VONEUI_RUNTIME_DIR': str(td/'run'),
-                'VONEUI_DATA_DIR': str(td/'data'),
-                'VONEUI_LOG_DIR': str(td/'log'),
-                'VONEUI_PROJECT_ROOT': str(ROOT),
+                'VODAUI_RUNTIME_DIR': str(td/'run'),
+                'VODAUI_DATA_DIR': str(td/'data'),
+                'VODAUI_LOG_DIR': str(td/'log'),
+                'VODAUI_PROJECT_ROOT': str(ROOT),
             })
-            p=subprocess.run(['bash', str(ROOT/'init/voneui-start.sh'), '--once'], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=30)
+            p=subprocess.run(['bash', str(ROOT/'init/vodaui-start.sh'), '--once'], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(p.returncode, 0, p.stdout+p.stderr)
-            sock = td/'run'/'voneui.sock'
+            sock = td/'run'/'vodaui.sock'
             self.assertTrue(sock.exists(), (td/'log'/'runtime.log').read_text() if (td/'log'/'runtime.log').exists() else 'no log')
             r = call(sock, 'health')
             self.assertTrue(r['ok'])
@@ -36,7 +36,7 @@ class RuntimeSupervisionTests(unittest.TestCase):
         # simulate: daemon dies, supervisor loop would restart - verify health after restart
         with tempfile.TemporaryDirectory() as td:
             td=Path(td)
-            sock = td/'voneui.sock'
+            sock = td/'vodaui.sock'
             data = td/'data'
             proc = subprocess.Popen(['python3','-m','system.service_daemon','--socket',str(sock),'--data-dir',str(data)], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             for _ in range(50):

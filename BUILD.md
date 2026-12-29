@@ -8,7 +8,7 @@ Builds/tests run in GitHub Actions (`.github/workflows/`). No local camera flash
 python3 -m pip install cryptography pillow
 python3 build/scripts/validate_repo.py
 python3 build/scripts/check_kernel_config.py
-python3 -m compileall -q vonepkg system shell apps input graphics build/scripts tests
+python3 -m compileall -q vodapkg system shell apps input graphics build/scripts tests
 python3 -m unittest discover -s tests -v
 python3 build/scripts/generate_build_report.py
 ```

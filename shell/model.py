@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
-from system.voneui_core import SettingsStore, ButtonMapService, resolve_theme, DISPLAY_WIDTH, DISPLAY_HEIGHT, VERSION
+from system.vodaui_core import SettingsStore, ButtonMapService, resolve_theme, DISPLAY_WIDTH, DISPLAY_HEIGHT, VERSION
 from system.services.notifications import NotificationService
 from system.services.power import PowerService
 from system.services.apps import AppLifecycleService
@@ -12,7 +12,7 @@ from pathlib import Path
 SCREENS = ["lock", "home", "app_drawer", "notifications", "vontrol", "recent", "power", "app"]
 
 
-class VoneUIShell:
+class VodaUIShell:
     def __init__(self, data_dir: Path):
         self.data_dir = data_dir
         self.settings = SettingsStore(data_dir / "settings.json")
@@ -83,9 +83,9 @@ class VoneUIShell:
         elif action == "volume_down":
             v = max(0, int(self.settings.get("sound", "volume", 60)) - 5); self.settings.set("sound","volume",v)
         elif action == "open_gallery":
-            self.launch("com.voneui.view")
+            self.launch("com.vodaui.view")
         elif action == "open_camera":
-            self.launch("com.voneui.vallery")
+            self.launch("com.vodaui.vallery")
         elif action == "open_home":
             self.go_home()
         elif action == "open_notifications":
@@ -96,7 +96,7 @@ class VoneUIShell:
             self.open_screen("recent")
         elif action == "take_photo":
             # only meaningful in camera app and only when hardware verified
-            if self.current_app == "com.voneui.vallery":
+            if self.current_app == "com.vodaui.vallery":
                 return {"action": action, "result": self.camera.capture(), "source_button": source_button}
             return {"action": action, "result": "ignored", "source_button": source_button}
         elif action == "none":

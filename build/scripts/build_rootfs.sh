@@ -29,7 +29,7 @@ fi
 make CONFIG_PREFIX="$WORK/sysroot" install >/tmp/busybox-install.log 2>&1 || { tail -n 120 /tmp/busybox-install.log; exit 1; }
 
 SYSROOT="$WORK/sysroot"
-mkdir -p "$SYSROOT"/{proc,sys,dev,run,tmp,var/log/voneui,etc/init.d,etc/voneui,usr/share/voneui/applications,home/user}
+mkdir -p "$SYSROOT"/{proc,sys,dev,run,tmp,var/log/vodaui,etc/init.d,etc/vodaui,usr/share/vodaui/applications,home/user}
 cat > "$SYSROOT/etc/inittab" << 'EOF'
 ::sysinit:/etc/init.d/rcS
 ::askfirst:-/bin/sh
@@ -42,30 +42,30 @@ mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs devtmpfs /dev
 mount -t tmpfs tmpfs /run
-mkdir -p /dev/pts /var/log/voneui /var/lib/voneui /run/voneui
+mkdir -p /dev/pts /var/log/vodaui /var/lib/vodaui /run/vodaui
 mount -t devpts devpts /dev/pts 2>/dev/null || true
-echo "VoneUI rootfs booted" > /var/log/voneui/boot.log
-echo "init=ok" >> /var/log/voneui/boot.log
-if [ -x /etc/voneui/voneui-start.sh ]; then
-  /etc/voneui/voneui-start.sh --once || echo "runtime_start=failed" >> /var/log/voneui/boot.log
+echo "VodaUI rootfs booted" > /var/log/vodaui/boot.log
+echo "init=ok" >> /var/log/vodaui/boot.log
+if [ -x /etc/vodaui/vodaui-start.sh ]; then
+  /etc/vodaui/vodaui-start.sh --once || echo "runtime_start=failed" >> /var/log/vodaui/boot.log
 fi
-echo "VoneUI boot complete"
+echo "VodaUI boot complete"
 EOF
-mkdir -p "$SYSROOT/etc/voneui"
-cp "$ROOT/init/voneui-start.sh" "$SYSROOT/etc/voneui/voneui-start.sh"
-chmod +x "$SYSROOT/etc/voneui/voneui-start.sh"
-# Package VoneUI Python service source (daemon requires python3 on target)
-mkdir -p "$SYSROOT/usr/share/voneui"
-cp -r "$ROOT/system" "$ROOT/apps" "$SYSROOT/usr/share/voneui/"
+mkdir -p "$SYSROOT/etc/vodaui"
+cp "$ROOT/init/vodaui-start.sh" "$SYSROOT/etc/vodaui/vodaui-start.sh"
+chmod +x "$SYSROOT/etc/vodaui/vodaui-start.sh"
+# Package VodaUI Python service source (daemon requires python3 on target)
+mkdir -p "$SYSROOT/usr/share/vodaui"
+cp -r "$ROOT/system" "$ROOT/apps" "$SYSROOT/usr/share/vodaui/"
 # Package C binaries when available and matching target arch
 # (host-built binaries are not copied into armhf rootfs)
 chmod +x "$SYSROOT/etc/init.d/rcS"
-cat > "$SYSROOT/etc/voneui/os-release" << EOF
-NAME=VoneUI
+cat > "$SYSROOT/etc/vodaui/os-release" << EOF
+NAME=VodaUI
 VERSION=0.1.0-alpha
-ID=voneui
+ID=vodaui
 TARGET=sony-dsc-t90
 EOF
-( cd "$SYSROOT" && find . | cpio -H newc -o 2>/dev/null | gzip -9 > "$OUT/voneui-rootfs-$ARCH.cpio.gz" )
+( cd "$SYSROOT" && find . | cpio -H newc -o 2>/dev/null | gzip -9 > "$OUT/vodaui-rootfs-$ARCH.cpio.gz" )
 cp /tmp/busybox-build.log "$OUT/busybox-build.log" || true
-echo "$OUT/voneui-rootfs-$ARCH.cpio.gz"
+echo "$OUT/vodaui-rootfs-$ARCH.cpio.gz"

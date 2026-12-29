@@ -3,7 +3,7 @@
 
 
 def main() -> None:
-    print("Hello from VoneUI Python app!")
+    print("Hello from VodaUI Python app!")
 
 
 if __name__ == "__main__":

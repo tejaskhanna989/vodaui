@@ -1,4 +1,4 @@
-"""End-to-end host CLI tests against a simulated VonePKG device service."""
+"""End-to-end host CLI tests against a simulated VodaPKG device service."""
 
 import contextlib
 import io
@@ -13,19 +13,19 @@ import time
 import unittest
 from pathlib import Path
 
-from vonepkg import __version__
-from vonepkg.cli import build_parser, main
-from vonepkg.device_service.permissions import Policy
-from vonepkg.device_service.service import ServiceConfig, VonePkgService
-from vonepkg.errors import DeviceError
-from vonepkg.installer import pack_app
+from vodapkg import __version__
+from vodapkg.cli import build_parser, main
+from vodapkg.device_service.permissions import Policy
+from vodapkg.device_service.service import ServiceConfig, VonePkgService
+from vodapkg.errors import DeviceError
+from vodapkg.installer import pack_app
 from tests.helpers import make_native_app, make_test_key
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def run_cli(*args, env=None):
-    cmd = [sys.executable, str(ROOT / "bin" / "vonepkg"), *[str(a) for a in args]]
+    cmd = [sys.executable, str(ROOT / "bin" / "vodapkg"), *[str(a) for a in args]]
     return subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=60, check=False)
 
 
@@ -35,7 +35,7 @@ class CliTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.key = make_test_key(self.root)
         self.state = self.root / "state"
-        from vonepkg.crypto import key_id, load_private_key
+        from vodapkg.crypto import key_id, load_private_key
 
         trusted = {key_id(load_private_key(self.key).public_key())}
         self.service = VonePkgService(
@@ -44,7 +44,7 @@ class CliTests(unittest.TestCase):
                 incoming_dir=self.state / "incoming",
                 status_dir=self.state / "status",
                 launcher_apps_dir=self.root / "applications",
-                launcher_index=self.root / "voneui-apps.json",
+                launcher_index=self.root / "vodaui-apps.json",
                 policy=Policy(require_signature=True, trusted_key_ids=trusted),
             )
         )
@@ -59,8 +59,8 @@ class CliTests(unittest.TestCase):
             time.sleep(0.02)
         self.env = dict(os.environ)
         self.env["PYTHONPATH"] = str(ROOT)
-        self.env["VONEPKG_SERVICE_SOCKET"] = str(self.socket_path)
-        self.env["VONEPKG_INCOMING_DIR"] = str(self.state / "incoming")
+        self.env["VODAPKG_SERVICE_SOCKET"] = str(self.socket_path)
+        self.env["VODAPKG_INCOMING_DIR"] = str(self.state / "incoming")
 
     def tearDown(self):
         try:
@@ -92,7 +92,7 @@ class CliTests(unittest.TestCase):
             os.chdir(cwd)
         self.assertEqual(code, 0, buf.getvalue())
         self.assertTrue(out.is_file())
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         pkg = read_package(out)
         self.assertTrue(pkg.is_signed)
@@ -123,8 +123,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(res.returncode, 7, res.stderr + res.stdout)
         self.assertIn("already installed", res.stderr)
 
-        (src / "vonepkg.toml").write_text(
-            (src / "vonepkg.toml").read_text(encoding="utf-8").replace('version = "1.0.0"', 'version = "1.1.0"'),
+        (src / "vodapkg.toml").write_text(
+            (src / "vodapkg.toml").read_text(encoding="utf-8").replace('version = "1.0.0"', 'version = "1.1.0"'),
             encoding="utf-8",
         )
         res = run_cli(
@@ -153,7 +153,7 @@ class CliTests(unittest.TestCase):
         sony = [d for d in data if d["id"] == "054c:0340"]
         if sony:
             self.assertEqual(sony[0]["kind"], "sony_original")
-            self.assertFalse(sony[0]["supports_vonepkg_install"])
+            self.assertFalse(sony[0]["supports_vodapkg_install"])
 
         res = run_cli("device", "info", env=self.env)
         self.assertEqual(res.returncode, 0, res.stderr)
@@ -163,8 +163,8 @@ class CliTests(unittest.TestCase):
         src = make_native_app(self.root / "app", "com.example.noservice")
         env = dict(os.environ)
         env["PYTHONPATH"] = str(ROOT)
-        env.pop("VONEPKG_SERVICE_SOCKET", None)
-        env.pop("VONEPKG_INCOMING_DIR", None)
+        env.pop("VODAPKG_SERVICE_SOCKET", None)
+        env.pop("VODAPKG_INCOMING_DIR", None)
         # Unsigned package is rejected before device contact by default (safe default).
         res = run_cli("pack", src, "--install", env=env)
         self.assertEqual(res.returncode, 5, res.stderr + res.stdout)
@@ -174,7 +174,7 @@ class CliTests(unittest.TestCase):
         res = run_cli("pack", src, "--install", "--allow-unsigned", env=env)
         self.assertEqual(res.returncode, 6, res.stderr + res.stdout)
         self.assertTrue(
-            ("no VoneUI installation service detected" in res.stderr) or ("no USB device found" in res.stderr),
+            ("no VodaUI installation service detected" in res.stderr) or ("no USB device found" in res.stderr),
             res.stderr,
         )
 
@@ -201,13 +201,13 @@ class SimulatedMtpTests(unittest.TestCase):
         self.remote = self.root / "mtp"
         self.remote.mkdir()
         state = self.root / "state"
-        from vonepkg.crypto import key_id, load_private_key
+        from vodapkg.crypto import key_id, load_private_key
 
         self.service = VonePkgService(
             ServiceConfig(
                 state_dir=state,
-                incoming_dir=self.remote / "VonePKG" / "incoming",
-                status_dir=self.remote / "VonePKG" / "status",
+                incoming_dir=self.remote / "VodaPKG" / "incoming",
+                status_dir=self.remote / "VodaPKG" / "status",
                 launcher_apps_dir=self.root / "applications",
                 launcher_index=self.root / "apps.json",
                 policy=Policy(require_signature=True, trusted_key_ids={key_id(load_private_key(self.key).public_key())}),
@@ -237,7 +237,7 @@ class SimulatedMtpTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_transfer_then_install_protocol(self):
-        from vonepkg.transport import StatusFileTransport
+        from vodapkg.transport import StatusFileTransport
 
         transport = StatusFileTransport(mtp=self.mtp, poll_interval=0.02, timeout=5)
         src = make_native_app(self.root / "app", "com.example.mtp")

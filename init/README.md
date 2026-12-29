@@ -1,3 +1,3 @@
 # Init
 
-`init.toml` defines the intended VoneUI service startup order. Target runtime integration requires a verified VoneUI Linux environment on hardware/emulator.
+`init.toml` defines the intended VodaUI service startup order. Target runtime integration requires a verified VodaUI Linux environment on hardware/emulator.

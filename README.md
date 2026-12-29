@@ -1,4 +1,4 @@
-# VoneUI — Sony Cyber-shot DSC-T90 Investigation
+# VodaUI — Sony Cyber-shot DSC-T90 Investigation
 
 All investigation reports, captured evidence, and downloaded source trees live in this directory only.
 
@@ -21,15 +21,15 @@ All investigation reports, captured evidence, and downloaded source trees live i
 - `evidence/sony_gpl/dsc_w290_linux_kernel.tar.gz` and `evidence/sony_gpl/dsc_w290_kernel/linux` — official Sony GPL kernel tarball and extracted source
 - `evidence/sources/` — cached official Sony spec / OSS pages and public RE tool references
 
-## VonePKG (implemented in this repo)
+## VodaPKG (implemented in this repo)
 
-VonePKG is VoneUI's application packaging/deployment/installation system. The
+VodaPKG is VodaUI's application packaging/deployment/installation system. The
 implementation, tests, docs and examples are in this directory:
 
-- `vonepkg/` — host CLI, `.vpkg` format, builder, device detection, MTP transport, device-side installer service
-- `bin/vonepkg` — run from source checkout
-- `docs/VONEPKG_FORMAT.md`, `docs/VONEPKG_CLI.md`, `docs/DEVICE_SERVICE.md`, `docs/USB_MTP_FINDINGS.md`
+- `vodapkg/` — host CLI, `.vpkg` format, builder, device detection, MTP transport, device-side installer service
+- `bin/vodapkg` — run from source checkout
+- `docs/VODAPKG_FORMAT.md`, `docs/VODAPKG_CLI.md`, `docs/DEVICE_SERVICE.md`, `docs/USB_MTP_FINDINGS.md`
 - `examples/hello-native`, `examples/hello-python`, `examples/hello-web`
 - `tests/` — automated unittest suite (`python3 -m unittest discover -s tests -v`)
 
-**Constraint:** READ-ONLY investigation of the physical camera. No firmware flashing, writes, mode switching by the investigator, or undocumented commands were performed. VonePKG installation was **not** attempted on the connected Sony DSC-T90 because it still runs original Sony firmware and no VoneUI Linux/VonePKG service is present.
+**Constraint:** READ-ONLY investigation of the physical camera. No firmware flashing, writes, mode switching by the investigator, or undocumented commands were performed. VodaPKG installation was **not** attempted on the connected Sony DSC-T90 because it still runs original Sony firmware and no VodaUI Linux/VodaPKG service is present.

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""VoneUI local service daemon (Unix socket JSON IPC)."""
+"""VodaUI local service daemon (Unix socket JSON IPC)."""
 from __future__ import annotations
 import argparse, json, os, signal, socket, threading, traceback
 from pathlib import Path
-from system.voneui_core import SettingsStore, ButtonMapService
+from system.vodaui_core import SettingsStore, ButtonMapService
 from system.services.notifications import NotificationService
 from system.services.power import PowerService
 from system.services.apps import AppLifecycleService

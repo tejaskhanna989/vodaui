@@ -1,0 +1,16 @@
+[app]
+id = "com.vodaui.helloweb"
+name = "Hello Web"
+version = "1.0.0"
+description = "HTML/CSS VodaUI application demonstrating the web payload type"
+author = "VodaUI"
+icon = "assets/icon.png"
+
+[build]
+type = "web"
+entry = "index.html"
+
+[permissions]
+camera = false
+storage = false
+network = false

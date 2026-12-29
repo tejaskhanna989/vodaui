@@ -2,7 +2,7 @@ import os, struct, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / 'input' / 'voneui-inputd'
+BIN = ROOT / 'input' / 'vodaui-inputd'
 
 def make_event(type_, code, value):
     # struct input_event on 64-bit linux: timeval(8+8) + type(2)+code(2)+value(4)

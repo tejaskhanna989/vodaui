@@ -1,0 +1,17 @@
+[app]
+id = "com.vodaui.hellopython"
+name = "Hello Python"
+version = "1.0.0"
+description = "Python-script VodaUI application demonstrating non-C payloads"
+author = "VodaUI"
+icon = "assets/icon.png"
+
+[build]
+type = "python"
+entry = "src/main.py"
+interpreter = "python3"
+
+[permissions]
+camera = false
+storage = false
+network = false

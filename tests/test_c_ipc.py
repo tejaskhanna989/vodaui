@@ -2,7 +2,7 @@ import json, subprocess, tempfile, time, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / 'shell' / 'voneui-ipc'
+BIN = ROOT / 'shell' / 'vodaui-ipc'
 
 class CIPCIntegrationTests(unittest.TestCase):
     @classmethod
@@ -11,7 +11,7 @@ class CIPCIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.sock = Path(self.tmp.name)/'voneui.sock'
+        self.sock = Path(self.tmp.name)/'vodaui.sock'
         self.data = Path(self.tmp.name)/'data'
         self.proc = subprocess.Popen(['python3','-m','system.service_daemon','--socket',str(self.sock),'--data-dir',str(self.data)], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         for _ in range(50):
@@ -44,7 +44,7 @@ class CIPCIntegrationTests(unittest.TestCase):
         self.assertEqual(r['result']['power'], 'open_power_menu')
         r = self.call('power.action', '{"action":"sleep"}')
         self.assertEqual(r['result']['status'], 'ok')
-        r = self.call('apps.launch', '{"app_id":"com.voneui.vext"}')
+        r = self.call('apps.launch', '{"app_id":"com.vodaui.vext"}')
         self.assertEqual(r['result']['name'], 'Vext')
 
 if __name__ == '__main__':

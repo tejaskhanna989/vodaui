@@ -27,8 +27,8 @@ jobs:
       - name: Kernel config validation
         run: python build/scripts/check_kernel_config.py
       - name: Python compile check
-        run: python -m compileall -q vonepkg system shell apps input graphics build/scripts tests
-      - name: VonePKG and OS unit tests
+        run: python -m compileall -q vodapkg system shell apps input graphics build/scripts tests
+      - name: VodaPKG and OS unit tests
         run: python -m unittest discover -s tests -v
       - name: Build graphical shell (SDL2)
         run: |
@@ -46,5 +46,5 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: voneui-ci-artifacts
+          name: vodaui-ci-artifacts
           path: artifacts/

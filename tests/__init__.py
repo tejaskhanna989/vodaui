@@ -1,1 +1,1 @@
-"""VonePKG automated tests."""
+"""VodaPKG automated tests."""

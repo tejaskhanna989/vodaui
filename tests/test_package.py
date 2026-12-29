@@ -1,4 +1,4 @@
-"""VonePKG container creation, integrity and signature tests."""
+"""VodaPKG container creation, integrity and signature tests."""
 
 import json
 import tempfile
@@ -6,9 +6,9 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from vonepkg import MIMETYPE
-from vonepkg.errors import PackageError, SignatureError, ValidationError
-from vonepkg.installer import pack_app
+from vodapkg import MIMETYPE
+from vodapkg.errors import PackageError, SignatureError, ValidationError
+from vodapkg.installer import pack_app
 from tests.helpers import make_native_app, make_test_key
 
 
@@ -29,7 +29,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(zf.infolist()[0].filename, "mimetype")
             self.assertEqual(zf.infolist()[0].compress_type, zipfile.ZIP_STORED)
             self.assertEqual(zf.read("mimetype").decode(), MIMETYPE)
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         pkg = read_package(out)
         self.assertTrue(pkg.is_signed)
@@ -40,7 +40,7 @@ class PackageTests(unittest.TestCase):
     def test_unsigned_rejected_by_default(self):
         out = self.root / "unsigned.vpkg"
         pack_app(self.src, output=out)
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises(SignatureError):
             read_package(out)
@@ -51,7 +51,7 @@ class PackageTests(unittest.TestCase):
         pack_app(self.src, output=out, sign=True, key=self.key)
         with zipfile.ZipFile(out, "a") as zf:
             zf.writestr("files/assets/note.txt", "evil")
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises(PackageError):
             read_package(out)
@@ -67,7 +67,7 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(out, "w") as zf:
             for name, (info, data) in entries.items():
                 zf.writestr(info, data)
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises(SignatureError):
             read_package(out)
@@ -77,7 +77,7 @@ class PackageTests(unittest.TestCase):
         pack_app(self.src, output=out, sign=True, key=self.key)
         with zipfile.ZipFile(out, "a") as zf:
             zf.writestr("files/evil.sh", "echo bad")
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises(PackageError):
             read_package(out)
@@ -85,7 +85,7 @@ class PackageTests(unittest.TestCase):
     def test_invalid_zip(self):
         bad = self.root / "bad.vpkg"
         bad.write_text("not a zip")
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises(PackageError):
             read_package(bad)
@@ -107,7 +107,7 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(out, "w") as zf:
             for name, (info, data) in entries.items():
                 zf.writestr(info, data)
-        from vonepkg.package import read_package
+        from vodapkg.package import read_package
 
         with self.assertRaises((ValidationError, PackageError, SignatureError)):
             read_package(out)

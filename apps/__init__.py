@@ -1,1 +1,1 @@
-"""Built-in VoneUI applications."""
+"""Built-in VodaUI applications."""

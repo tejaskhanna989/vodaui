@@ -1,8 +1,8 @@
-# VoneUI VonePKG Device Service
+# VodaUI VodaPKG Device Service
 
-`voneui-vpkg-service` is the on-device installation service. It is implemented
-in `vonepkg/device_service/` and can be run and tested on any Linux system,
-including a future VoneUI Linux environment on the camera. **It is NOT running
+`vodaui-vpkg-service` is the on-device installation service. It is implemented
+in `vodapkg/device_service/` and can be run and tested on any Linux system,
+including a future VodaUI Linux environment on the camera. **It is NOT running
 on the connected Sony DSC-T90** (see `USB_MTP_FINDINGS.md`).
 
 ## Responsibilities
@@ -11,22 +11,22 @@ on the connected Sony DSC-T90** (see `USB_MTP_FINDINGS.md`).
   **before** extracting or executing any payload.
 - Atomic install/update/uninstall with a SQLite registry, install journal and
   rollback on failure; automatic recovery of interrupted operations at startup.
-- Dependency checks (`voneui` version + installed app constraints) and
+- Dependency checks (`vodaui` version + installed app constraints) and
   permission enforcement (`camera`, `storage`, `network`, `audio`, `usb`,
   `system`; `system` denied by default).
 - App drawer integration: one `.desktop` entry per app in
-  `/usr/share/applications` plus `voneui-apps.json` index for the VoneUI launcher.
-- Installation/application logs stored in SQLite (`vonepkg app logs <id>`).
+  `/usr/share/applications` plus `vodaui-apps.json` index for the VodaUI launcher.
+- Installation/application logs stored in SQLite (`vodapkg app logs <id>`).
 
-## Running (on a VoneUI Linux system)
+## Running (on a VodaUI Linux system)
 
 ```bash
-voneui-vpkg-service \
-  --state-dir /var/lib/voneui/vpkg \
+vodaui-vpkg-service \
+  --state-dir /var/lib/vodaui/vpkg \
   --launcher-apps-dir /usr/share/applications \
-  --launcher-index /usr/share/voneui/apps.json \
-  --socket /run/voneui/vpkg.sock \
-  --policy /etc/voneui/vpkg-policy.json
+  --launcher-index /usr/share/vodaui/apps.json \
+  --socket /run/vodaui/vpkg.sock \
+  --policy /etc/vodaui/vpkg-policy.json
 ```
 
 Policy JSON example:
@@ -37,7 +37,7 @@ Policy JSON example:
   "trusted_key_ids": ["0123456789abcdef"],
   "allow_unsigned_dev": false,
   "allowed_permissions": ["camera", "storage", "network", "audio", "usb"],
-  "voneui_version": "0.1.0"
+  "vodaui_version": "0.1.0"
 }
 ```
 
@@ -58,7 +58,7 @@ Methods: `install`, `update`, `uninstall`, `list`, `info`, `logs`, `health`,
 `status`. For `install`/`update`, `package_path` is restricted to the
 service's `incoming_dir` — the socket cannot read arbitrary host files.
 
-On a future VoneUI USB composite gadget, a USB CDC/bulk bridge can expose this
+On a future VodaUI USB composite gadget, a USB CDC/bulk bridge can expose this
 same JSON-lines RPC to the host as a local socket forward. **This interface
 does not exist on the original Sony firmware.**
 
@@ -66,11 +66,11 @@ does not exist on the original Sony firmware.**
 MTP can transfer files but **cannot execute installation commands**. Workflow:
 
 1. Host uploads `<name>.vpkg` and `<uuid>.request` (JSON containing `method`
-   and `params`) to `/VonePKG/incoming/` over MTP using `mtp-sendfile`.
+   and `params`) to `/VodaPKG/incoming/` over MTP using `mtp-sendfile`.
 2. The on-device service watches `incoming_dir` and processes `*.request`
    markers, validating and installing the referenced package.
 3. The service writes `<uuid>.result` JSON atomically to
-   `/VonePKG/status/`; the host polls it read-only with `mtp-getfile`.
+   `/VodaPKG/status/`; the host polls it read-only with `mtp-getfile`.
 
 No package content is executed during validation, and the host never invokes
 a command on the camera over MTP.

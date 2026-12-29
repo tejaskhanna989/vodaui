@@ -1,10 +1,10 @@
 [init]
-name = "voneui-init"
+name = "vodaui-init"
 type = "staged-service-init"
 
 [services]
-order = ["udev", "voneui-inputd", "voneui-displayd", "voneui-settingsd", "voneui-shell"]
+order = ["udev", "vodaui-inputd", "vodaui-displayd", "vodaui-settingsd", "vodaui-shell"]
 
 [recovery]
 safe_mode = true
-log_path = "/var/log/voneui"
+log_path = "/var/log/vodaui"

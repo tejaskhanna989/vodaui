@@ -5,7 +5,7 @@ OUT="$ROOT/artifacts/qemu"
 mkdir -p "$OUT"
 KERNEL="${1:-$ROOT/artifacts/kernel-qemu/zImage-qemu-arm}"
 DTB="${2:-$ROOT/artifacts/kernel-qemu/vexpress-v2p-ca9.dtb}"
-INITRD="${3:-$ROOT/artifacts/rootfs/voneui-rootfs-armhf.cpio.gz}"
+INITRD="${3:-$ROOT/artifacts/rootfs/vodaui-rootfs-armhf.cpio.gz}"
 LOG="$OUT/qemu-boot.log"
 
 timeout 45s qemu-system-arm \
@@ -19,7 +19,7 @@ timeout 45s qemu-system-arm \
   -monitor none \
   -serial stdio | tee "$LOG" || true
 
-if grep -q "VoneUI boot complete" "$LOG"; then
+if grep -q "VodaUI boot complete" "$LOG"; then
   echo "BOOT_OK" | tee "$OUT/boot-status.txt"
   exit 0
 else

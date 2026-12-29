@@ -1,4 +1,4 @@
-"""Device-side VonePKG service tests (simulated VoneUI Linux environment)."""
+"""Device-side VodaPKG service tests (simulated VodaUI Linux environment)."""
 
 import json
 import shutil
@@ -6,12 +6,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vonepkg.device_service.launcher import sync_launcher
-from vonepkg.device_service.permissions import Policy, satisfies
-from vonepkg.device_service.service import ServiceConfig, VonePkgService
-from vonepkg.errors import SignatureError, ValidationError
-from vonepkg.installer import pack_app
-from vonepkg.manifest import load_source_manifest
+from vodapkg.device_service.launcher import sync_launcher
+from vodapkg.device_service.permissions import Policy, satisfies
+from vodapkg.device_service.service import ServiceConfig, VonePkgService
+from vodapkg.errors import SignatureError, ValidationError
+from vodapkg.installer import pack_app
+from vodapkg.manifest import load_source_manifest
 from tests.helpers import make_icon, make_test_key
 
 
@@ -26,7 +26,7 @@ class ServiceTests(unittest.TestCase):
             incoming_dir=self.state / "incoming",
             status_dir=self.state / "status",
             launcher_apps_dir=self.root / "applications",
-            launcher_index=self.root / "voneui-apps.json",
+            launcher_index=self.root / "vodaui-apps.json",
             policy=Policy(
                 require_signature=True,
                 trusted_key_ids={self._key_id()},
@@ -39,12 +39,12 @@ class ServiceTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _key_id(self) -> str:
-        from vonepkg.crypto import key_id, load_private_key
+        from vodapkg.crypto import key_id, load_private_key
 
         return key_id(load_private_key(self.key).public_key())
 
     def _pkg(self, app_id="com.example.demo", version="1.0.0", *, sign=True,
-             permissions=None, deps=None, name="Demo App", voneui=">=0.1.0") -> Path:
+             permissions=None, deps=None, name="Demo App", vodaui=">=0.1.0") -> Path:
         src = self.root / f"src_{app_id.replace('.', '_')}_{version}"
         (src / "src").mkdir(parents=True, exist_ok=True)
         make_icon(src / "assets" / "icon.png")
@@ -53,12 +53,12 @@ class ServiceTests(unittest.TestCase):
         dep_text = ""
         if deps:
             dep_text = "\npackages = [" + ", ".join(f'"{d}"' for d in deps) + "]"
-        (src / "vonepkg.toml").write_text(
+        (src / "vodapkg.toml").write_text(
             f'[app]\nid = "{app_id}"\nname = "{name}"\nversion = "{version}"\n'
             'icon = "assets/icon.png"\n\n'
             '[build]\ntype = "native"\nentry = "src/main.c"\n\n'
             f'[permissions]\n{perm_text}\n\n'
-            f'[dependencies]\nvoneui = "{voneui}"{dep_text}\n',
+            f'[dependencies]\nvodaui = "{vodaui}"{dep_text}\n',
             encoding="utf-8",
         )
         (src / "src" / "main.c").write_text(
@@ -87,9 +87,9 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(result["id"], "com.example.demo")
         self.assertEqual(result["action"], "installed")
         self.assertTrue(result["signed"])
-        desktop = self.root / "applications" / "vonepkg-com.example.demo.desktop"
+        desktop = self.root / "applications" / "vodapkg-com.example.demo.desktop"
         self.assertTrue(desktop.is_file())
-        index = json.loads((self.root / "voneui-apps.json").read_text(encoding="utf-8"))
+        index = json.loads((self.root / "vodaui-apps.json").read_text(encoding="utf-8"))
         self.assertEqual(len(index["apps"]), 1)
         self.assertEqual(self.service.list()["count"], 1)
         self.assertTrue(self.service.info("com.example.demo")["installed"])
@@ -98,7 +98,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.service.uninstall("com.example.demo")["action"], "uninstalled")
         self.assertFalse(desktop.exists())
         self.assertEqual(self.service.list()["count"], 0)
-        self.assertEqual(json.loads((self.root / "voneui-apps.json").read_text())["apps"], [])
+        self.assertEqual(json.loads((self.root / "vodaui-apps.json").read_text())["apps"], [])
 
     def test_duplicate_install_rejected(self):
         name = self._upload(self._pkg())
@@ -139,17 +139,17 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.service.list()["count"], 0)
 
     def test_dependency_check(self):
-        name = self._upload(self._pkg(deps=["com.voneui.libfoo >=1.0.0"]))
+        name = self._upload(self._pkg(deps=["com.vodaui.libfoo >=1.0.0"]))
         with self.assertRaises(ValidationError) as ctx:
             self.service.install(name)
         self.assertIn("missing dependency", str(ctx.exception))
 
-    def test_voneui_version_check(self):
-        self.cfg.policy.voneui_version = "0.0.9"
+    def test_vodaui_version_check(self):
+        self.cfg.policy.vodaui_version = "0.0.9"
         name = self._upload(self._pkg())
         with self.assertRaises(ValidationError) as ctx:
             self.service.install(name)
-        self.assertIn("requires VoneUI", str(ctx.exception))
+        self.assertIn("requires VodaUI", str(ctx.exception))
 
     def test_path_escape_rejected(self):
         with self.assertRaises(ValidationError):
@@ -216,7 +216,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_health_and_launcher_sync(self):
         health = self.service.health()
-        self.assertEqual(health["service"], "voneui-vpkg-service")
+        self.assertEqual(health["service"], "vodaui-vpkg-service")
         self.assertTrue(health["require_signature"])
         self.cfg.launcher_apps_dir.mkdir(parents=True, exist_ok=True)
         sync_launcher([], self.cfg.launcher_apps_dir, self.cfg.launcher_index)

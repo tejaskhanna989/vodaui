@@ -3,7 +3,7 @@ from pathlib import Path
 from system.ipc_client import call
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / 'input' / 'voneui-inputd'
+BIN = ROOT / 'input' / 'vodaui-inputd'
 
 def make_event(type_, code, value):
     return struct.pack('llHHi', 0, 0, type_, code, value)
@@ -15,7 +15,7 @@ class InputIPCIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.sock = Path(self.tmp.name)/'voneui.sock'
+        self.sock = Path(self.tmp.name)/'vodaui.sock'
         self.data = Path(self.tmp.name)/'data'
         self.proc = subprocess.Popen(['python3','-m','system.service_daemon','--socket',str(self.sock),'--data-dir',str(self.data)], cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         for _ in range(50):

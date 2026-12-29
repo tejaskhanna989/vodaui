@@ -219,7 +219,7 @@ class CameraApp:
         self.last_capture = None
 
     def status(self) -> dict[str, Any]:
-        return {"available": False, "reason": "DSC-T90 camera pipeline/sensor drivers not verified for VoneUI runtime", "settings": dict(self.settings)}
+        return {"available": False, "reason": "DSC-T90 camera pipeline/sensor drivers not verified for VodaUI runtime", "settings": dict(self.settings)}
 
     def capture(self) -> dict[str, Any]:
         # No fake capture on real hardware path. Simulation creates a metadata record only.
@@ -239,7 +239,7 @@ class MonitorApp:
         total = st.f_frsize * st.f_blocks
         free = st.f_frsize * st.f_bavail
         return {
-            "os": "VoneUI", "version": "0.1.0-alpha",
+            "os": "VodaUI", "version": "0.1.0-alpha",
             "memory_bytes": self._mem_available(),
             "storage_total": total, "storage_free": free,
             "cpu": self._cpu_model(),

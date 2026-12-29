@@ -16,8 +16,8 @@ Read-only inspection performed 2026-12-29 with `lsusb -v`, sysfs and
 | Debug interfaces | No CDC/UART, no vendor-specific recovery interface, no senser (`02a9`/`0336`) or updater (`033a`/`03e2`) PID |
 
 **The camera is running original Sony firmware** (Linux 2.6.22.19-alp +
-µITRON RTOS + SA DSP, per Sony's GPL source for the DSC-T90 group). **VoneUI
-Linux and `voneui-vpkg-service` are NOT running on it.** Therefore no VonePKG
+µITRON RTOS + SA DSP, per Sony's GPL source for the DSC-T90 group). **VodaUI
+Linux and `vodaui-vpkg-service` are NOT running on it.** Therefore no VodaPKG
 installation has been attempted or claimed on the physical camera.
 
 ## Can a separate USB interface coexist with MTP on this hardware?
@@ -31,14 +31,14 @@ Hardware evidence from Sony's GPL kernel (`evidence/sony_gpl/dsc_w290_kernel/lin
   how one port presents `054c:0343` (PTP) and `054c:0340` (MSC).
 
 The MUSBMHDRC gadget is capable of composite configurations in principle, so a
-future **VoneUI Linux** environment could expose MTP (file transfer) plus a
+future **VodaUI Linux** environment could expose MTP (file transfer) plus a
 separate vendor-specific bulk/CDC interface (installation RPC). **This has not
 been implemented or verified on the DSC-T90**, and the original Sony firmware
 does not expose MTP or an install service at all (PTP 6/1/1 is PTP, not MTP).
 
-Because MTP/MSC alone cannot execute installation commands, VonePKG implements
+Because MTP/MSC alone cannot execute installation commands, VodaPKG implements
 the safe **transfer-then-install** workflow: MTP transfers `.vpkg` and
-`*.request` marker files; `voneui-vpkg-service` on the device performs
+`*.request` marker files; `vodaui-vpkg-service` on the device performs
 validation and installation and publishes `*.result` status files read back
 over MTP.
 
@@ -46,5 +46,5 @@ over MTP.
 
 No firmware flashing, partition writes, formatting, camera file deletion, USB
 mode switching, or undocumented bootloader/update commands are permitted on the
-physical camera. Installation requires a verified running VoneUI Linux
+physical camera. Installation requires a verified running VodaUI Linux
 environment and explicit user authorization.

@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vonepkg.builder import build_app
-from vonepkg.errors import BuildError
-from vonepkg.manifest import Manifest
+from vodapkg.builder import build_app
+from vodapkg.errors import BuildError
+from vodapkg.manifest import Manifest
 from tests.helpers import make_icon, make_native_app
 
 

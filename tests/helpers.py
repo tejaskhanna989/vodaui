@@ -7,8 +7,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from vonepkg.crypto import generate_keypair
-from vonepkg.installer import pack_app
+from vodapkg.crypto import generate_keypair
+from vodapkg.installer import pack_app
 
 
 def make_icon(path: Path) -> None:
@@ -23,7 +23,7 @@ def make_native_app(root: Path, app_id: str = "com.example.demo", version: str =
     src = root / "app"
     (src / "src").mkdir(parents=True, exist_ok=True)
     make_icon(src / "assets" / "icon.png")
-    (src / "vonepkg.toml").write_text(
+    (src / "vodapkg.toml").write_text(
         f"""[app]
 id = "{app_id}"
 name = "Demo App"
@@ -40,7 +40,7 @@ storage = false
 network = false
 
 [dependencies]
-voneui = ">=0.1.0"
+vodaui = ">=0.1.0"
 """,
         encoding="utf-8",
     )
@@ -55,7 +55,7 @@ def make_python_app(root: Path, app_id: str = "com.example.pyapp", version: str 
     src = root / "pyapp"
     (src / "src").mkdir(parents=True, exist_ok=True)
     make_icon(src / "assets" / "icon.png")
-    (src / "vonepkg.toml").write_text(
+    (src / "vodapkg.toml").write_text(
         f"""[app]
 id = "{app_id}"
 name = "Python App"

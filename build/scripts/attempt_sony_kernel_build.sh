@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Best-effort build attempt of Sony GPL kernel reference for DSC-W290/T90 group.
-# This is NOT a bootable DSC-T90 VoneUI kernel claim.
+# This is NOT a bootable DSC-T90 VodaUI kernel claim.
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/artifacts/kernel-sony"
 WORK="$ROOT/build/tmp/kernel-sony"
