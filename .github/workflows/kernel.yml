@@ -33,10 +33,23 @@ jobs:
         run: |
           chmod +x build/scripts/attempt_sony_kernel_build.sh
           build/scripts/attempt_sony_kernel_build.sh
+      - name: Build camera target bundle metadata (non-bootable)
+        run: |
+          chmod +x build/scripts/build_camera_bundle.sh
+          build/scripts/build_camera_bundle.sh
       - name: Upload Sony kernel attempt artifacts
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sony-kernel-attempt
-          path: artifacts/kernel-sony/
+          path: |
+            artifacts/kernel-sony/status.txt
+            artifacts/kernel-sony/build-tail.log
+            artifacts/kernel-sony/defconfig.log
+            artifacts/camera-dsc-t90/boot-manifest.toml
+            artifacts/camera-dsc-t90/build-info.json
+            artifacts/camera-dsc-t90/README.txt
+            artifacts/camera-dsc-t90/SHA256SUMS
+          if-no-files-found: warn
+          retention-days: 3
