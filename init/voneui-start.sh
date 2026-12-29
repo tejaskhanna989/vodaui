@@ -1,28 +1,122 @@
 #!/bin/sh
+# VoneUI runtime supervisor (BusyBox sh). Starts daemon, input, shell with health checks.
 set -eu
+
 RUNTIME_DIR="${VONEUI_RUNTIME_DIR:-/run/voneui}"
 DATA_DIR="${VONEUI_DATA_DIR:-/var/lib/voneui}"
 LOG_DIR="${VONEUI_LOG_DIR:-/var/log/voneui}"
 SOCK="$RUNTIME_DIR/voneui.sock"
-mkdir -p "$RUNTIME_DIR" "$DATA_DIR" "$LOG_DIR"
-echo "voneui-start: begin" >> "$LOG_DIR/runtime.log"
-if command -v python3 >/dev/null 2>&1; then
-  python3 -m system.service_daemon --socket "$SOCK" --data-dir "$DATA_DIR" >> "$LOG_DIR/service.log" 2>&1 &
-  echo $! > "$RUNTIME_DIR/service.pid"
-  for i in 1 2 3 4 5; do
-    [ -S "$SOCK" ] && break
+PID_DIR="$RUNTIME_DIR/pids"
+mkdir -p "$RUNTIME_DIR" "$DATA_DIR" "$LOG_DIR" "$PID_DIR"
+
+log() { echo "$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || echo now) $*" >> "$LOG_DIR/runtime.log"; }
+log "voneui-start: begin"
+
+is_running() { pid="$1"; [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
+
+start_service() {
+  name="$1"; shift
+  pidfile="$PID_DIR/$name.pid"
+  if [ -f "$pidfile" ]; then
+    oldpid="$(cat "$pidfile" 2>/dev/null || true)"
+    if is_running "$oldpid"; then log "$name already running pid=$oldpid"; return 0; fi
+  fi
+  "$@" >> "$LOG_DIR/$name.log" 2>&1 &
+  pid=$!
+  echo "$pid" > "$pidfile"
+  log "$name started pid=$pid"
+}
+
+wait_for_socket() {
+  i=0
+  while [ $i -lt 20 ]; do
+    [ -S "$SOCK" ] && return 0
     sleep 1
+    i=$((i+1))
   done
-  echo "service_started=$( [ -S "$SOCK" ] && echo yes || echo no )" >> "$LOG_DIR/runtime.log"
-fi
-if command -v voneui-inputd >/dev/null 2>&1; then
+  return 1
+}
+
+start_daemon() {
+  if ! command -v python3 >/dev/null 2>&1; then
+    log "service_daemon skipped: python3 not found"
+    return 1
+  fi
+  ROOT_DIR="${VONEUI_PROJECT_ROOT:-/usr/share/voneui}"
+  if [ -d "$ROOT_DIR" ]; then
+    start_service service_daemon sh -lc "cd '$ROOT_DIR' && PYTHONPATH='$ROOT_DIR' python3 -m system.service_daemon --socket '$SOCK' --data-dir '$DATA_DIR'"
+  else
+    start_service service_daemon python3 -m system.service_daemon --socket "$SOCK" --data-dir "$DATA_DIR"
+  fi
+  if wait_for_socket; then
+    log "service_daemon ready socket=$SOCK"
+    return 0
+  fi
+  log "service_daemon failed readiness"
+  return 1
+}
+
+start_input() {
+  if ! command -v voneui-inputd >/dev/null 2>&1; then
+    log "inputd skipped: binary not found"; return 0; fi
+  found=0
   for dev in /dev/input/event*; do
     [ -e "$dev" ] || continue
-    voneui-inputd "$dev" --socket "$SOCK" >> "$LOG_DIR/input.log" 2>&1 &
+    found=1
+    name="inputd_$(basename "$dev")"
+    start_service "$name" voneui-inputd "$dev" --socket "$SOCK"
   done
+  if [ "$found" -eq 0 ]; then log "inputd: no /dev/input/event* devices"; fi
+}
+
+start_shell() {
+  if ! command -v voneui-shell >/dev/null 2>&1; then
+    log "shell skipped: binary not found"; return 0; fi
+  # headless env (QEMU/CI) may need dummy SDL driver
+  if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-dummy}"
+  fi
+  start_service shell voneui-shell --socket "$SOCK"
+}
+
+cleanup() {
+  log "shutdown requested"
+  for f in "$PID_DIR"/*.pid; do
+    [ -f "$f" ] || continue
+    pid="$(cat "$f" 2>/dev/null || true)"
+    if is_running "$pid"; then kill "$pid" 2>/dev/null || true; fi
+  done
+  log "shutdown complete"
+}
+trap cleanup INT TERM EXIT
+
+start_daemon || true
+start_input || true
+start_shell || true
+
+# supervise loop (optional; if --once, exit after start)
+if [ "${1:-}" = "--once" ]; then
+  log "voneui-start: once mode complete"
+  trap - INT TERM EXIT
+  exit 0
 fi
-if command -v voneui-shell >/dev/null 2>&1; then
-  voneui-shell --socket "$SOCK" >> "$LOG_DIR/shell.log" 2>&1 &
-  echo $! > "$RUNTIME_DIR/shell.pid"
-fi
-echo "voneui-start: done" >> "$LOG_DIR/runtime.log"
+
+while true; do
+  sleep 2
+  # restart daemon if it died
+  if command -v python3 >/dev/null 2>&1; then
+    pidfile="$PID_DIR/service_daemon.pid"
+    pid="$(cat "$pidfile" 2>/dev/null || true)"
+    if ! is_running "$pid"; then
+      log "service_daemon exited; restarting"
+      rm -f "$SOCK"
+      start_daemon || true
+    fi
+  fi
+  # restart shell if it died (only if present)
+  if command -v voneui-shell >/dev/null 2>&1; then
+    pidfile="$PID_DIR/shell.pid"
+    pid="$(cat "$pidfile" 2>/dev/null || true)"
+    if ! is_running "$pid"; then log "shell exited; restarting"; start_shell || true; fi
+  fi
+done

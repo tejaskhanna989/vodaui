@@ -47,13 +47,18 @@ mount -t devpts devpts /dev/pts 2>/dev/null || true
 echo "VoneUI rootfs booted" > /var/log/voneui/boot.log
 echo "init=ok" >> /var/log/voneui/boot.log
 if [ -x /etc/voneui/voneui-start.sh ]; then
-  /etc/voneui/voneui-start.sh || echo "runtime_start=failed" >> /var/log/voneui/boot.log
+  /etc/voneui/voneui-start.sh --once || echo "runtime_start=failed" >> /var/log/voneui/boot.log
 fi
 echo "VoneUI boot complete"
 EOF
 mkdir -p "$SYSROOT/etc/voneui"
 cp "$ROOT/init/voneui-start.sh" "$SYSROOT/etc/voneui/voneui-start.sh"
 chmod +x "$SYSROOT/etc/voneui/voneui-start.sh"
+# Package VoneUI Python service source (daemon requires python3 on target)
+mkdir -p "$SYSROOT/usr/share/voneui"
+cp -r "$ROOT/system" "$ROOT/apps" "$SYSROOT/usr/share/voneui/"
+# Package C binaries when available and matching target arch
+# (host-built binaries are not copied into armhf rootfs)
 chmod +x "$SYSROOT/etc/init.d/rcS"
 cat > "$SYSROOT/etc/voneui/os-release" << EOF
 NAME=VoneUI
