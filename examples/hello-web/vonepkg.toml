@@ -1,0 +1,16 @@
+[app]
+id = "com.voneui.helloweb"
+name = "Hello Web"
+version = "1.0.0"
+description = "HTML/CSS VoneUI application demonstrating the web payload type"
+author = "VoneUI"
+icon = "assets/icon.png"
+
+[build]
+type = "web"
+entry = "index.html"
+
+[permissions]
+camera = false
+storage = false
+network = false

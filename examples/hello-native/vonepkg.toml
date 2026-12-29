@@ -1,0 +1,22 @@
+[app]
+id = "com.voneui.hellonative"
+name = "Hello Native"
+version = "1.0.0"
+description = "Minimal native C application for VoneUI"
+author = "VoneUI"
+icon = "assets/icon.png"
+
+[build]
+type = "native"
+entry = "src/main.c"
+
+[permissions]
+camera = false
+storage = false
+network = false
+audio = false
+usb = false
+system = false
+
+[dependencies]
+voneui = ">=0.1.0"

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vonepkg"
+version = "0.1.0"
+description = "VoneUI application packaging, deployment and installation tooling"
+readme = "docs/VONEPKG_CLI.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "cryptography>=41",
+    "Pillow>=9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "argcomplete>=3"]
+usb = ["pyusb>=1.2"]
+
+[project.scripts]
+vonepkg = "vonepkg.cli:main"
+voneui-vpkg-service = "vonepkg.device_service.service:main"
+
+[tool.setuptools.packages.find]
+include = ["vonepkg*"]
+
+[tool.setuptools.package-data]
+vonepkg = ["completions/*"]

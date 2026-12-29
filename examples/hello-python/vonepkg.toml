@@ -1,0 +1,17 @@
+[app]
+id = "com.voneui.hellopython"
+name = "Hello Python"
+version = "1.0.0"
+description = "Python-script VoneUI application demonstrating non-C payloads"
+author = "VoneUI"
+icon = "assets/icon.png"
+
+[build]
+type = "python"
+entry = "src/main.py"
+interpreter = "python3"
+
+[permissions]
+camera = false
+storage = false
+network = false
