@@ -1,0 +1,50 @@
+name: Stock Runtime (ARMv6 static)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-armv6-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabi libc6-dev-armel-cross file binutils-arm-linux-gnueabi
+      - name: Build static ARMv6K runtime
+        run: |
+          chmod +x build/scripts/build_arm_static_runtime.sh
+          build/scripts/build_arm_static_runtime.sh
+      - name: ABI inspection
+        run: |
+          echo "== file =="
+          cat artifacts/arm-stock-runtime/file.txt || true
+          echo "== readelf =="
+          cat artifacts/arm-stock-runtime/readelf.txt || true
+          echo "== size =="
+          cat artifacts/arm-stock-runtime/size.txt || true
+          test -f artifacts/arm-stock-runtime/vodaui-serviced
+          test -f artifacts/arm-stock-runtime/vodaui-launcher
+          grep -q "ARM" artifacts/arm-stock-runtime/file.txt
+      - name: Upload artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: vodaui-stock-runtime
+          path: |
+            artifacts/arm-stock-runtime/status.txt
+            artifacts/arm-stock-runtime/file.txt
+            artifacts/arm-stock-runtime/readelf.txt
+            artifacts/arm-stock-runtime/size.txt
+            artifacts/arm-stock-runtime/SHA256SUMS
+          if-no-files-found: warn
+          retention-days: 3
