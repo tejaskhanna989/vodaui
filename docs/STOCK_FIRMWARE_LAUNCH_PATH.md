@@ -66,7 +66,8 @@ Obtain one legally sourced DSC-W290/T900/T90-family firmware updater package (ex
 ## G. VodaUI candidate runtime mapping (compatibility, not proof)
 
 - **Format/ISA:** ARMv6K static ELF — matches E2/E3/E8. Confidence: Medium.
-- **Launch command (candidate):** `vodaui-launcher --base <bundle-dir> --socket /tmp/vodaui.sock --data-dir /tmp/vodaui-data --smoke` (for test) / without `--smoke` for normal start. Confidence: High for binary interface, Low for on-device suitability.
+- **Smallest reversible probe (implemented):** `vodaui-probe` (static ARMv6K ELF candidate) prints deterministic markers (`VODAUI_PROBE_OK`, uid/pid/uname, `VODAUI_PROBE_DONE`) and exits 0; intended first proof payload once a verified hook exists. Confidence: High for binary/test behavior, None for camera execution.
+- **Launch command (candidate):** `vodaui-launcher --base <bundle-dir> --socket /tmp/vodaui.sock --data-dir /tmp/vodaui-data --check` (no-start validation) or `--smoke` (starts serviced + IPC smoke). Confidence: High for binary interface, Low for on-device suitability.
 - **Expected temp paths (candidate):** `/tmp/vodaui.sock`, `/tmp/vodaui-data` (uses tmpfs expectation from E4; not verified on stock mount layout). Confidence: Low.
 - **Display/input:** no verified stock interface; VodaUI has evdev/inputd and SDL2 shell but SDL2 is not proven on stock firmware. Confidence: Low/None for stock.
 

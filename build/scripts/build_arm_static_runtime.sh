@@ -23,6 +23,9 @@ fi
 # Launcher (static process launcher; no firmware modification)
 "$CC_BIN" $CFLAGS -o "$OUT/vodaui-launcher" "$ROOT/system/vodaui_launcher.c" $LDFLAGS
 
+# Probe (harmless execution/ABI marker binary)
+"$CC_BIN" $CFLAGS -o "$OUT/vodaui-probe" "$ROOT/system/vodaui_probe.c" $LDFLAGS
+
 {
   echo "status=built"
   echo "compiler=$($CC_BIN --version | head -n1)"

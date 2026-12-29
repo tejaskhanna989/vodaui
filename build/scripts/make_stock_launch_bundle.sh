@@ -5,7 +5,7 @@ SRC="${1:-$ROOT/artifacts/arm-stock-runtime}"
 OUT="${2:-$ROOT/artifacts/stock-launch-bundle}"
 mkdir -p "$OUT"
 # Copy runtime binaries if present
-for b in vodaui-serviced vodaui-ipc vodaui-shell-smoke vodaui-inputd vodaui-launcher; do
+for b in vodaui-serviced vodaui-ipc vodaui-shell-smoke vodaui-inputd vodaui-launcher vodaui-probe; do
   if [ -f "$SRC/$b" ]; then cp "$SRC/$b" "$OUT/"; chmod +x "$OUT/$b"; fi
 done
 # Launcher wrapper (runs on target; no camera writes by this repo)

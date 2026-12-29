@@ -33,6 +33,7 @@ jobs:
           cat artifacts/arm-stock-runtime/size.txt || true
           test -f artifacts/arm-stock-runtime/vodaui-serviced
           test -f artifacts/arm-stock-runtime/vodaui-launcher
+          test -f artifacts/arm-stock-runtime/vodaui-probe
           grep -q "ARM" artifacts/arm-stock-runtime/file.txt
           python3 build/scripts/check_static_elf_arm.py artifacts/arm-stock-runtime
       - name: Build stock launch bundle
