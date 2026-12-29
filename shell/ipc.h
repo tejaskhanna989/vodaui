@@ -34,6 +34,7 @@ static int vodaui_ipc_call(const char *sock_path, const char *method, const char
 }
 
 static int vodaui_ipc_ok(const char *resp){
-    return resp && strstr(resp, "\"ok\": true") != NULL;
+    if(!resp) return 0;
+    return strstr(resp, "\"ok\":true") != NULL || strstr(resp, "\"ok\": true") != NULL;
 }
 #endif
