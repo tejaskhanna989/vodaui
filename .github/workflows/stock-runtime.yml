@@ -34,6 +34,12 @@ jobs:
           test -f artifacts/arm-stock-runtime/vodaui-serviced
           test -f artifacts/arm-stock-runtime/vodaui-launcher
           grep -q "ARM" artifacts/arm-stock-runtime/file.txt
+          python3 build/scripts/check_static_elf_arm.py artifacts/arm-stock-runtime
+      - name: Build stock launch bundle
+        run: |
+          chmod +x build/scripts/make_stock_launch_bundle.sh
+          build/scripts/make_stock_launch_bundle.sh artifacts/arm-stock-runtime artifacts/stock-launch-bundle
+          cat artifacts/stock-launch-bundle/manifest.json
       - name: Upload artifacts
         if: always()
         continue-on-error: true
