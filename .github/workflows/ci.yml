@@ -26,6 +26,8 @@ jobs:
         run: python build/scripts/validate_repo.py
       - name: Kernel config validation
         run: python build/scripts/check_kernel_config.py
+      - name: Stock launch-path evidence check
+        run: python build/scripts/check_launch_path_evidence.py
       - name: Python compile check
         run: python -m compileall -q vodapkg system shell apps input graphics build/scripts tests
       - name: VodaPKG and OS unit tests
