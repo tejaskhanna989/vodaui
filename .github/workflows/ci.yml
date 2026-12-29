@@ -18,6 +18,8 @@ jobs:
           python-version: '3.12'
       - name: Install host dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev
           python -m pip install --upgrade pip
           python -m pip install cryptography pillow
       - name: Repository validation
@@ -28,6 +30,10 @@ jobs:
         run: python -m compileall -q vonepkg system shell apps input graphics build/scripts tests
       - name: VonePKG and OS unit tests
         run: python -m unittest discover -s tests -v
+      - name: Build graphical shell (SDL2)
+        run: |
+          chmod +x build/scripts/smoke_shell.sh
+          build/scripts/smoke_shell.sh
       - name: Generate build report
         run: |
           mkdir -p artifacts

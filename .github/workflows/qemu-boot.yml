@@ -1,0 +1,42 @@
+name: QEMU Boot
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabihf qemu-system-arm cpio bc bison flex libssl-dev libelf-dev xz-utils
+      - name: Build BusyBox ARM rootfs
+        run: |
+          chmod +x build/scripts/build_rootfs.sh
+          build/scripts/build_rootfs.sh
+      - name: Build generic QEMU ARM kernel
+        run: |
+          chmod +x build/scripts/build_qemu_kernel.sh
+          build/scripts/build_qemu_kernel.sh
+      - name: Boot in QEMU ARM (vexpress-a9)
+        run: |
+          chmod +x build/scripts/qemu_boot_test.sh
+          build/scripts/qemu_boot_test.sh
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-boot-artifacts
+          path: |
+            artifacts/rootfs/
+            artifacts/kernel-qemu/
+            artifacts/qemu/

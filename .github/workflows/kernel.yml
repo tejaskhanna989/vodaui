@@ -3,13 +3,7 @@ name: Kernel
 on:
   push:
     branches: [main]
-    paths:
-      - 'kernel/**'
-      - 'build/scripts/check_kernel_config.py'
-      - '.github/workflows/kernel.yml'
   pull_request:
-    paths:
-      - 'kernel/**'
   workflow_dispatch:
 
 permissions:
@@ -25,8 +19,23 @@ jobs:
           python-version: '3.12'
       - name: Validate kernel config fragment
         run: python build/scripts/check_kernel_config.py
-      - name: Kernel build status
+
+  sony-kernel-attempt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain
         run: |
-          echo "Kernel source/config foundation is present as references/fragments."
-          echo "Blocked: no verified bootable DSC-T90 VoneUI kernel build/toolchain pipeline in this repo state."
-          echo "No camera flashing performed."
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev cpio
+      - name: Attempt Sony DSC-W290/T90 kernel build (best effort)
+        run: |
+          chmod +x build/scripts/attempt_sony_kernel_build.sh
+          build/scripts/attempt_sony_kernel_build.sh
+      - name: Upload Sony kernel attempt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sony-kernel-attempt
+          path: artifacts/kernel-sony/
