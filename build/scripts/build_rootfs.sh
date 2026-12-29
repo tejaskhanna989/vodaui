@@ -17,13 +17,16 @@ fi
 cd "busybox-$BUSYBOX_VERSION"
 make defconfig >/dev/null
 sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config
+# Avoid tc module build issues with newer host headers
+sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+sed -i 's/^CONFIG_FEATURE_TC_INGRESS=y/# CONFIG_FEATURE_TC_INGRESS is not set/' .config
 if [ "$ARCH" = "armhf" ]; then
   export CROSS_COMPILE=arm-linux-gnueabihf-
-  make -j"$(nproc)" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" >/tmp/busybox-build.log 2>&1
+  make -j"$(nproc)" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" > /tmp/busybox-build.log 2>&1 || { tail -n 120 /tmp/busybox-build.log; exit 1; }
 else
-  make -j"$(nproc)" >/tmp/busybox-build.log 2>&1
+  make -j"$(nproc)" > /tmp/busybox-build.log 2>&1 || { tail -n 120 /tmp/busybox-build.log; exit 1; }
 fi
-make CONFIG_PREFIX="$WORK/sysroot" install >/tmp/busybox-install.log 2>&1
+make CONFIG_PREFIX="$WORK/sysroot" install >/tmp/busybox-install.log 2>&1 || { tail -n 120 /tmp/busybox-install.log; exit 1; }
 
 SYSROOT="$WORK/sysroot"
 mkdir -p "$SYSROOT"/{proc,sys,dev,run,tmp,var/log/voneui,etc/init.d,etc/voneui,usr/share/voneui/applications,home/user}
