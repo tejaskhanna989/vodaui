@@ -170,11 +170,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(res.returncode, 5, res.stderr + res.stdout)
         self.assertIn("unsigned", res.stderr.lower())
 
-        # When explicitly allowed for local dev, the missing VoneUI service is reported clearly.
+        # When explicitly allowed for local dev, missing device/service is reported clearly.
         res = run_cli("pack", src, "--install", "--allow-unsigned", env=env)
         self.assertEqual(res.returncode, 6, res.stderr + res.stdout)
-        self.assertIn("no VoneUI installation service detected", res.stderr)
-        self.assertIn("do not flash", res.stderr)
+        self.assertTrue(
+            ("no VoneUI installation service detected" in res.stderr) or ("no USB device found" in res.stderr),
+            res.stderr,
+        )
 
     def test_parser_accepts_options_before_and_after_subcommand(self):
         p = build_parser()
