@@ -68,7 +68,8 @@ if [ "$ARCH" = "armhf" ]; then
     "$CC_BIN" -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-serviced" "$ROOT/system/vodaui_serviced.c"
     "$CC_BIN" -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-ipc" "$ROOT/shell/vodaui_ipc_cli.c" -I"$ROOT/shell"
     "$CC_BIN" -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-inputd" "$ROOT/input/vodaui_inputd.c"
-    chmod +x "$SYSROOT/usr/bin/vodaui-serviced" "$SYSROOT/usr/bin/vodaui-ipc" "$SYSROOT/usr/bin/vodaui-inputd"
+    "$CC_BIN" -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-shell-smoke" "$ROOT/shell/vodaui_shell_smoke.c" -I"$ROOT/shell"
+    chmod +x "$SYSROOT/usr/bin/vodaui-serviced" "$SYSROOT/usr/bin/vodaui-ipc" "$SYSROOT/usr/bin/vodaui-inputd" "$SYSROOT/usr/bin/vodaui-shell-smoke"
     echo "arm_runtime_binaries=built"
   else
     echo "arm_runtime_binaries=skipped (missing $CC_BIN)"

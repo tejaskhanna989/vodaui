@@ -18,6 +18,13 @@ grep -q 'dark' "$LOG/get.json" && echo "GUEST_SETTINGS_OK"
 # app launch
 vodaui-ipc "$SOCK" apps.launch '{"app_id":"com.vodaui.view"}' > "$LOG/launch.json"
 grep -q 'View' "$LOG/launch.json" && echo "GUEST_APP_LAUNCH_OK"
+
+# shell-action smoke (same IPC contract as C shell actions)
+if command -v vodaui-shell-smoke >/dev/null 2>&1; then
+  vodaui-shell-smoke --socket "$SOCK" >> "$LOG/shell-smoke.log" 2>&1 || echo "GUEST_SHELL_SMOKE_FAILED"
+  cat "$LOG/shell-smoke.log" 2>/dev/null || true
+  grep -q "GUEST_SHELL_SMOKE_DONE" "$LOG/shell-smoke.log" && echo "GUEST_SHELL_ACTIONS_OK"
+fi
 # simulated evdev input -> daemon (prebuilt 32-bit ARM input_event)
 if [ -f /usr/share/vodaui/evdev_playback.bin ]; then
   vodaui-inputd /usr/share/vodaui/evdev_playback.bin --socket "$SOCK" > "$LOG/input.out" 2>"$LOG/input.err" || true

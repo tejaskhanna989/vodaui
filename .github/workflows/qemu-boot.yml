@@ -38,6 +38,7 @@ jobs:
         with:
           name: qemu-boot-artifacts
           path: |
-            artifacts/rootfs/
-            artifacts/kernel-qemu/
-            artifacts/qemu/
+            artifacts/qemu/qemu-boot.log
+            artifacts/qemu/boot-status.txt
+          if-no-files-found: warn
+          retention-days: 3

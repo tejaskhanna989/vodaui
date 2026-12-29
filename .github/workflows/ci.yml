@@ -44,7 +44,13 @@ jobs:
           python build/scripts/generate_build_report.py
           cd artifacts && sha256sum * > SHA256SUMS
       - name: Upload artifacts
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: vodaui-ci-artifacts
-          path: artifacts/
+          path: |
+            artifacts/build-report.json
+            artifacts/SHA256SUMS
+          if-no-files-found: warn
+          retention-days: 3

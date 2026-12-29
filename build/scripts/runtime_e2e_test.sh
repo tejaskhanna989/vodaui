@@ -30,6 +30,9 @@ sys.stdout.buffer.write(struct.pack('llHHi',0,0,1,116,1))
 PY
 "$ROOT/input/vodaui-inputd" "$TMP/events.bin" --socket "$SOCK" > "$TMP/input.out" 2>"$TMP/input.err" || true
 "$ROOT/shell/vodaui-ipc" "$SOCK" notifications.list '{}' | tee "$TMP/notifs.json"
+# shell-action smoke (same IPC contract as shell)
+"$ROOT/shell/vodaui-shell-smoke" --socket "$SOCK" | tee "$TMP/shell-smoke.log"
+grep -q "GUEST_SHELL_SMOKE_DONE" "$TMP/shell-smoke.log"
 python3 - <<'PY' "$TMP/notifs.json"
 import json,sys
 d=json.load(open(sys.argv[1]))

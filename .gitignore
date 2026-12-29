@@ -41,3 +41,4 @@ Thumbs.db
 /input/vodaui-inputd
 /shell/vodaui-ipc
 /system/vodaui-serviced
+/shell/vodaui-shell-smoke
