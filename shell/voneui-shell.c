@@ -10,6 +10,7 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "ipc.h"
 
 #define W 240
 #define H 320
@@ -51,6 +52,8 @@ static int recent[MAX_APPS]; static int recent_count = 0;
 static char status_msg[128] = "Ready";
 static char calc_expr[64] = "";
 static char calc_result[64] = "0";
+static char daemon_sock[256] = "";
+static int daemon_connected = 0;
 /* button mapping */
 static char map_power[32] = "open_power_menu";
 static char map_shutter[32] = "toggle_screen";
@@ -152,16 +155,41 @@ static void push_recent(AppId id){
     for(int i=0;i<recent_count && n<MAX_APPS;i++) if(recent[i]!=(int)id) recent[n++]=recent[i];
     recent_count=n;
 }
+static void ipc_try_connect(void){
+    if(!daemon_sock[0]) { daemon_connected=0; return; }
+    char out[512];
+    daemon_connected = (voneui_ipc_call(daemon_sock, "health", "{}", out, sizeof(out))==0 && voneui_ipc_ok(out));
+}
+static void ipc_notify(const char *title, const char *body){
+    if(!daemon_connected) return;
+    char params[512]; snprintf(params,sizeof(params),"{\"app_id\":\"com.voneui.shell\",\"title\":\"%s\",\"body\":\"%s\"}", title, body);
+    char out[512]; if(voneui_ipc_call(daemon_sock,"notifications.push",params,out,sizeof(out))!=0) daemon_connected=0;
+}
+static void ipc_setting(const char *section, const char *key, const char *json_value){
+    if(!daemon_connected) return;
+    char params[512]; snprintf(params,sizeof(params),"{\"section\":\"%s\",\"key\":\"%s\",\"value\":%s}", section,key,json_value);
+    char out[512]; if(voneui_ipc_call(daemon_sock,"settings.set",params,out,sizeof(out))!=0) daemon_connected=0;
+}
+static void ipc_power(const char *action){
+    if(!daemon_connected) return;
+    char params[256]; snprintf(params,sizeof(params),"{\"action\":\"%s\"}", action);
+    char out[512]; if(voneui_ipc_call(daemon_sock,"power.action",params,out,sizeof(out))!=0) daemon_connected=0;
+}
+static void ipc_app_launch(const char *app_id){
+    if(!daemon_connected) return;
+    char params[256]; snprintf(params,sizeof(params),"{\"app_id\":\"%s\"}", app_id);
+    char out[1024]; if(voneui_ipc_call(daemon_sock,"apps.launch",params,out,sizeof(out))!=0) daemon_connected=0;
+}
 
-static void launch(AppId id){ current_app=id; screen=SCR_APP; push_recent(id); snprintf(status_msg,sizeof(status_msg),"Opened %s",apps[id].name); }
+static void launch(AppId id){ current_app=id; screen=SCR_APP; push_recent(id); snprintf(status_msg,sizeof(status_msg),"Opened %s",apps[id].name); ipc_app_launch(apps[id].id); }
 static void go_home(){ screen=SCR_HOME; }
 
 static void do_action(const char *action){
     if(!action) return;
     if(strcmp(action,"open_power_menu")==0) screen=SCR_POWER;
     else if(strcmp(action,"toggle_screen")==0){ screen_on=!screen_on; screen=screen_on?SCR_HOME:SCR_LOCK; }
-    else if(strcmp(action,"volume_up")==0){ if(volume<100) volume+=5; if(volume>0) mute=0; }
-    else if(strcmp(action,"volume_down")==0){ if(volume>5) volume-=5; else volume=0; }
+    else if(strcmp(action,"volume_up")==0){ if(volume<100) volume+=5; if(volume>0) mute=0; char v[16]; snprintf(v,sizeof(v),"%d",volume); ipc_setting("sound","volume",v); }
+    else if(strcmp(action,"volume_down")==0){ if(volume>5) volume-=5; else volume=0; char v[16]; snprintf(v,sizeof(v),"%d",volume); ipc_setting("sound","volume",v); }
     else if(strcmp(action,"open_gallery")==0) launch(APP_VIEW);
     else if(strcmp(action,"open_camera")==0) launch(APP_VALLERY);
     else if(strcmp(action,"open_home")==0) go_home();
@@ -364,7 +392,7 @@ static void handle_key(SDL_Keycode k){
     if(screen==SCR_NOTIFS){ if(k==SDLK_c) notif_count=0; else if(k==SDLK_h) screen=SCR_HOME; return; }
     if(screen==SCR_VONTROL){ if(k==SDLK_b) brightness=(brightness+10)%110; else if(k==SDLK_m) mute=!mute; else if(k==SDLK_h) screen=SCR_HOME; return; }
     if(screen==SCR_RECENT){ if(k==SDLK_DOWN && recent_count>0) selected=(selected+1)%recent_count; else if(k==SDLK_UP && recent_count>0) selected=(selected+recent_count-1)%recent_count; else if(k==SDLK_RETURN && recent_count>0) launch((AppId)recent[selected]); else if(k==SDLK_x && recent_count>0){ for(int i=selected;i<recent_count-1;i++) recent[i]=recent[i+1]; recent_count--; if(selected>=recent_count) selected=recent_count-1; } else if(k==SDLK_h) screen=SCR_HOME; return; }
-    if(screen==SCR_POWER){ if(k==SDLK_DOWN) selected=(selected+1)%4; else if(k==SDLK_UP) selected=(selected+3)%4; else if(k==SDLK_RETURN){ if(selected==0){ screen_on=0; screen=SCR_LOCK; } else if(selected==1){ snprintf(status_msg,sizeof(status_msg),"Restart requested"); screen=SCR_HOME; } else if(selected==2){ running=0; } else { screen=SCR_HOME; } } return; }
+    if(screen==SCR_POWER){ if(k==SDLK_DOWN) selected=(selected+1)%4; else if(k==SDLK_UP) selected=(selected+3)%4; else if(k==SDLK_RETURN){ if(selected==0){ screen_on=0; screen=SCR_LOCK; ipc_power("sleep"); } else if(selected==1){ snprintf(status_msg,sizeof(status_msg),"Restart requested"); ipc_power("restart"); screen=SCR_HOME; } else if(selected==2){ ipc_power("power_off"); running=0; } else { ipc_power("cancel"); screen=SCR_HOME; } } return; }
     if(screen==SCR_APP){
         if(k==SDLK_h) { screen=SCR_HOME; return; }
         if(current_app==APP_VETTINGS){ if(k==SDLK_t){ dark=!dark; save_settings(); } else if(k==SDLK_a){ accent_idx=(accent_idx+1)%5; save_settings(); } else if(k==SDLK_b){ brightness=(brightness+10)%110; save_settings(); } }
@@ -391,14 +419,16 @@ static void render(){
 }
 
 int main(int argc, char **argv){
-    (void)argc; (void)argv;
+    for(int i=1;i<argc;i++){ if(strcmp(argv[i],"--socket")==0 && i+1<argc) strncpy(daemon_sock,argv[++i],sizeof(daemon_sock)-1); }
     if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_TIMER) != 0){ fprintf(stderr,"SDL init failed: %s\n", SDL_GetError()); return 1; }
     win = SDL_CreateWindow("VoneUI", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, W*2, H*2, SDL_WINDOW_SHOWN);
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
     SDL_RenderSetLogicalSize(ren, W, H);
     load_settings();
+    ipc_try_connect();
     add_notification("System","Welcome to VoneUI","First-release shell running.");
     add_notification("Vonitors","Battery unknown","No reliable battery reading.");
+    ipc_notify("Welcome to VoneUI","Shell started");
     while(running){
         SDL_Event e;
         while(SDL_PollEvent(&e)){
@@ -414,6 +444,7 @@ int main(int argc, char **argv){
         render();
         SDL_Delay(16);
     }
+    ipc_setting("appearance","theme", dark?"\"dark\"":"\"light\"");
     save_settings();
     SDL_DestroyRenderer(ren); SDL_DestroyWindow(win); SDL_Quit();
     return 0;

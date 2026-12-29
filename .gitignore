@@ -39,3 +39,4 @@ Thumbs.db
 .idea/
 /shell/voneui-shell
 /input/voneui-inputd
+/shell/voneui-ipc

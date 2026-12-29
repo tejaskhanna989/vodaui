@@ -42,15 +42,18 @@ mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs devtmpfs /dev
 mount -t tmpfs tmpfs /run
-mkdir -p /dev/pts /var/log/voneui
+mkdir -p /dev/pts /var/log/voneui /var/lib/voneui /run/voneui
 mount -t devpts devpts /dev/pts 2>/dev/null || true
 echo "VoneUI rootfs booted" > /var/log/voneui/boot.log
 echo "init=ok" >> /var/log/voneui/boot.log
-if command -v voneui-shell >/dev/null 2>&1; then
-  echo "shell=found" >> /var/log/voneui/boot.log
+if [ -x /etc/voneui/voneui-start.sh ]; then
+  /etc/voneui/voneui-start.sh || echo "runtime_start=failed" >> /var/log/voneui/boot.log
 fi
 echo "VoneUI boot complete"
 EOF
+mkdir -p "$SYSROOT/etc/voneui"
+cp "$ROOT/init/voneui-start.sh" "$SYSROOT/etc/voneui/voneui-start.sh"
+chmod +x "$SYSROOT/etc/voneui/voneui-start.sh"
 chmod +x "$SYSROOT/etc/init.d/rcS"
 cat > "$SYSROOT/etc/voneui/os-release" << EOF
 NAME=VoneUI

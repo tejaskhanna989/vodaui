@@ -34,6 +34,10 @@ jobs:
         run: |
           chmod +x build/scripts/smoke_shell.sh
           build/scripts/smoke_shell.sh
+      - name: Runtime end-to-end IPC/input test
+        run: |
+          chmod +x build/scripts/runtime_e2e_test.sh
+          build/scripts/runtime_e2e_test.sh
       - name: Generate build report
         run: |
           mkdir -p artifacts
