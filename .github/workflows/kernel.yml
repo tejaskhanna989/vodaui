@@ -1,0 +1,32 @@
+name: Kernel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'kernel/**'
+      - 'build/scripts/check_kernel_config.py'
+      - '.github/workflows/kernel.yml'
+  pull_request:
+    paths:
+      - 'kernel/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate kernel config fragment
+        run: python build/scripts/check_kernel_config.py
+      - name: Kernel build status
+        run: |
+          echo "Kernel source/config foundation is present as references/fragments."
+          echo "Blocked: no verified bootable DSC-T90 VoneUI kernel build/toolchain pipeline in this repo state."
+          echo "No camera flashing performed."

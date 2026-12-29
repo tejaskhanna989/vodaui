@@ -1,0 +1,20 @@
+{
+  "name": "VoneUI",
+  "version": "0.1.0-alpha",
+  "target": {
+    "device": "Sony DSC-T90",
+    "soc": "Sony CXD4115 (BIONZ)",
+    "cpu": "ARM11 MPCore ARMv6K",
+    "linux_kernel_base": "2.6.22.19-alp (Sony GPL reference)",
+    "status": "source/config foundation only; no bootable image claimed"
+  },
+  "artifacts": {
+    "build_report": "artifacts/build-report.json",
+    "checksums": "artifacts/SHA256SUMS"
+  },
+  "safety": {
+    "camera_writes": false,
+    "flashing": false,
+    "bootloader_modification": false
+  }
+}

@@ -1,0 +1,13 @@
+[boot]
+target = "sony-dsc-t90"
+kernel_base = "2.6.22.19-alp"
+bootloader = "stock-sony-original"
+status = "reference-only"
+
+[safety]
+no_flash = true
+no_partition_write = true
+no_bootloader_modification = true
+
+[notes]
+message = "Boot chain is documented from evidence; no VoneUI boot image is emitted or flashed."

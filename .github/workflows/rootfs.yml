@@ -1,0 +1,25 @@
+name: RootFS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'build/rootfs/**'
+      - 'init/**'
+      - '.github/workflows/rootfs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rootfs-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate init/rootfs manifests
+        run: |
+          test -f init/init.toml
+          test -f boot/boot.toml
+          test -f build/build-manifest.json
+          echo "Rootfs image build is blocked until target userspace/rootfs recipe is validated for DSC-T90 constraints."
