@@ -34,4 +34,5 @@ cat > "$OUT/build-info.json" <<JSON
 JSON
 
 (cd "$OUT" && sha256sum * > SHA256SUMS || true)
+python3 "$ROOT/build/scripts/validate_camera_bundle.py" --manifest kernel/camera/dsc-t90/boot-manifest.toml ${ROOTFS:+--initrd "$ROOTFS"} || true
 echo "camera bundle written to $OUT"
