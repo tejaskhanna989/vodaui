@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+OUT="$ROOT/artifacts/os-x86_64"
+LOG="$OUT/qemu-boot.log"
+mkdir -p "$OUT"
+
+KERNEL="$OUT/vmlinuz"
+INITRD="$OUT/initramfs.cpio.gz"
+if [ ! -f "$KERNEL" ] || [ ! -f "$INITRD" ]; then
+  echo "missing build artifacts" >&2; exit 2
+fi
+
+timeout 90s qemu-system-x86_64 \
+  -m 512M \
+  -kernel "$KERNEL" \
+  -initrd "$INITRD" \
+  -append "console=ttyS0 panic=1" \
+  -nographic -serial mon:stdio -no-reboot \
+  >"$LOG" 2>&1 || true
+
+for m in VODAUI_INITRD_OK VODAUI_USERSPACE_OK VODAUI_READY; do
+  if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISSING:$m"; exit 1; fi
+done
+echo "QEMU_X86_64_BOOT_OK"

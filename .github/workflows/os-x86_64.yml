@@ -1,0 +1,31 @@
+name: OS x86_64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y busybox-static qemu-system-x86 grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf gcc
+      - name: Build x86_64 image
+        run: |
+          chmod +x build/os/*.sh build/os/initramfs-init
+          BUSYBOX=/usr/bin/busybox KERNEL=/boot/vmlinuz-$(uname -r) ./build/os/build_x86_64_iso.sh
+      - name: Boot test (QEMU)
+        run: |
+          ./build/os/qemu_boot_test.sh
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vodaui-os-x86_64
+          path: |
+            artifacts/os-x86_64/*
+          if-no-files-found: warn

@@ -1,0 +1,14 @@
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs devtmpfs /dev
+mount -t tmpfs tmpfs /run
+mkdir -p /dev/pts /run/vodaui /var/log/vodaui /var/lib/vodaui
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+echo "VODAUI_INITRD_OK"
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+if [ -x /etc/vodaui/start.sh ]; then
+  /etc/vodaui/start.sh || true
+fi
+echo "VODAUI_READY"
+exec /bin/sh
