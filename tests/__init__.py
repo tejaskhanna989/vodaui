@@ -1,0 +1,1 @@
+"""VodaPKG automated tests."""

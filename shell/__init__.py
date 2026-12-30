@@ -1,0 +1,1 @@
+"""VodaUI shell model."""
