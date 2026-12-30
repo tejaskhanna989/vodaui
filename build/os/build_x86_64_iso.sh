@@ -17,7 +17,12 @@ if ! cp "$KERNEL" "$OUT/vmlinuz" 2>/dev/null; then sudo cp "$KERNEL" "$OUT/vmlin
 echo "kernel=$KERNEL" > "$OUT/build-info.txt"
 
 # busybox initramfs
-BUSYBOX="${BUSYBOX:-$(command -v busybox || true)}"
+BUSYBOX="${BUSYBOX:-}"
+if [ -z "$BUSYBOX" ]; then
+  for c in /usr/bin/busybox-static /bin/busybox /usr/bin/busybox busybox; do
+    if [ -x "$c" ] || command -v "$c" >/dev/null 2>&1; then BUSYBOX="$c"; break; fi
+  done
+fi
 if [ -z "$BUSYBOX" ]; then echo "missing busybox" >&2; exit 2; fi
 
 SYSROOT="$WORK/initramfs"
@@ -43,11 +48,11 @@ mkdir -p "$SYSROOT/usr/share/vodaui"
 cp -r "$ROOT/vodapkg" "$ROOT/system" "$ROOT/apps" "$ROOT/shell" "$SYSROOT/usr/share/vodaui/"
 # compile helper binaries if gcc present
 if command -v gcc >/dev/null 2>&1; then
-  gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-serviced" "$ROOT/system/vodaui_serviced.c" || true
-  gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-ui-headless" "$ROOT/shell/vodaui-ui-headless.c" -I"$ROOT/shell" || true
-  gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-probe" "$ROOT/system/vodaui_probe.c" || true
+  gcc -O2 -Wall -Wextra -std=c11 -march=x86-64 -o "$SYSROOT/usr/bin/vodaui-serviced" "$ROOT/system/vodaui_serviced.c" || true
+  gcc -O2 -Wall -Wextra -std=c11 -march=x86-64 -o "$SYSROOT/usr/bin/vodaui-ui-headless" "$ROOT/shell/vodaui-ui-headless.c" -I"$ROOT/shell" || true
+  gcc -O2 -Wall -Wextra -std=c11 -march=x86-64 -o "$SYSROOT/usr/bin/vodaui-probe" "$ROOT/system/vodaui_probe.c" || true
   if pkg-config --exists sdl2 2>/dev/null; then
-    gcc -O2 -Wall -Wextra -std=c11 $(pkg-config --cflags sdl2) -o "$SYSROOT/usr/bin/vodaui-desktop" "$ROOT/shell/vodaui-desktop.c" $(pkg-config --libs sdl2) -lm || true
+    gcc -O2 -Wall -Wextra -std=c11 -march=x86-64 $(pkg-config --cflags sdl2) -o "$SYSROOT/usr/bin/vodaui-desktop" "$ROOT/shell/vodaui-desktop.c" $(pkg-config --libs sdl2) -lm || true
     mkdir -p "$SYSROOT/usr/lib" "$SYSROOT/lib64" "$SYSROOT/lib/x86_64-linux-gnu"
     # copy SDL2 and basic runtime libs (best effort)
     for lib in $(ldd "$SYSROOT/usr/bin/vodaui-desktop" 2>/dev/null | awk '{print $3}' | grep '^/'); do

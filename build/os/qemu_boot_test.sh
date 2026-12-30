@@ -12,6 +12,7 @@ if [ ! -f "$KERNEL" ] || [ ! -f "$INITRD" ]; then
 fi
 
 timeout 120s qemu-system-x86_64 \
+  -cpu max \
   -m 1024M \
   -kernel "$KERNEL" \
   -initrd "$INITRD" \
@@ -22,7 +23,7 @@ timeout 120s qemu-system-x86_64 \
   >"$LOG" 2>&1 || true
 
 for m in VODAUI_INITRD_OK VODAUI_USERSPACE_OK VODAUI_READY; do
-  if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISSING:$m"; exit 1; fi
+  if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISSING:$m"; echo "=== BOOT LOG TAIL ==="; tail -n 120 "$LOG" || true; exit 1; fi
 done
 for m in VODAUI_SERVICE_STARTED VODAUI_DESKTOP_STARTED; do
   if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISS:$m"; fi
