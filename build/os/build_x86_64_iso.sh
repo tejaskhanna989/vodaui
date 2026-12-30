@@ -13,7 +13,7 @@ if [ -z "$KERNEL" ] || [ ! -f "$KERNEL" ]; then
   echo "missing kernel (set KERNEL=/path/to/vmlinuz)" >&2
   exit 2
 fi
-cp "$KERNEL" "$OUT/vmlinuz"
+if ! cp "$KERNEL" "$OUT/vmlinuz" 2>/dev/null; then sudo cp "$KERNEL" "$OUT/vmlinuz"; sudo chown "$(id -u):$(id -g)" "$OUT/vmlinuz"; fi
 echo "kernel=$KERNEL" > "$OUT/build-info.txt"
 
 # busybox initramfs
