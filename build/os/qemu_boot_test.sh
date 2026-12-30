@@ -17,7 +17,7 @@ timeout 120s qemu-system-x86_64 \
   -kernel "$KERNEL" \
   -initrd "$INITRD" \
   -append "console=ttyS0 panic=1" \
-  -device virtio-gpu-pci \
+  -vga std \
   -display none \
   -serial mon:stdio -no-reboot \
   >"$LOG" 2>&1 || true

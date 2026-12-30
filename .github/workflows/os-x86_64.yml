@@ -17,7 +17,7 @@ jobs:
       - name: Build x86_64 image
         run: |
           chmod +x build/os/*.sh build/os/initramfs-init
-          BUSYBOX=/usr/bin/busybox KERNEL=/boot/vmlinuz-$(uname -r) ./build/os/build_x86_64_iso.sh
+          BUSYBOX=$(command -v busybox || echo /usr/bin/busybox) KERNEL=/boot/vmlinuz-$(uname -r) ./build/os/build_x86_64_iso.sh
       - name: Boot test (QEMU)
         run: |
           ./build/os/qemu_boot_test.sh
