@@ -180,16 +180,50 @@ def safe_relpath(path: str | Path, root: Path | None = None) -> Path:
     return result
 
 
+def detect_source_manifest(source: Path) -> Manifest:
+    """Auto-detect a simple app project when vodapkg.toml is absent."""
+    source = Path(source)
+    name = re.sub(r'[^a-z0-9-]+', '-', source.name.lower()).strip('-') or 'app'
+    app_id = f"com.vodaui.{name.replace('-', '')}"
+    # React/JS web project
+    pkg = source / 'package.json'
+    if pkg.is_file():
+        import json
+        try:
+            data = json.loads(pkg.read_text())
+        except Exception:
+            data = {}
+        pkg_name = str(data.get('name') or name)
+        app_id = f"com.vodaui.{re.sub(r'[^a-z0-9]+','',pkg_name.lower()) or name.replace('-','')}"
+        entry = 'dist/index.html' if (source/'dist/index.html').is_file() else ('build/index.html' if (source/'build/index.html').is_file() else 'index.html')
+        if not (source/entry).is_file():
+            # fall back to common web entry
+            entry = 'index.html'
+        return Manifest(id=app_id, name=str(data.get('name') or source.name), version=str(data.get('version') or '0.1.0'), description=str(data.get('description') or ''), build_type='web', entry=entry)
+    # Rust project
+    cargo = source / 'Cargo.toml'
+    if cargo.is_file():
+        entry = 'src/main.rs'
+        return Manifest(id=app_id, name=source.name, version='0.1.0', description='Rust app', build_type='native', entry=entry, sources=['src/main.rs'] if (source/'src/main.rs').is_file() else [])
+    # Plain web app
+    if (source / 'index.html').is_file():
+        return Manifest(id=app_id, name=source.name, version='0.1.0', description='Web app', build_type='web', entry='index.html')
+    # Python
+    if (source / 'main.py').is_file():
+        return Manifest(id=app_id, name=source.name, version='0.1.0', description='Python app', build_type='python', entry='main.py')
+    raise ManifestError(
+        f"missing vodapkg.toml in {source} and could not auto-detect app type",
+        hint="Add vodapkg.toml, or include index.html / package.json / Cargo.toml / main.py.",
+    )
+
+
 def load_source_manifest(source: Path) -> Manifest:
     """Load and validate vodapkg.toml from an application source directory."""
     if not source.is_dir():
         raise ManifestError(f"source directory not found: {source}")
     manifest_path = source / "vodapkg.toml"
     if not manifest_path.is_file():
-        raise ManifestError(
-            f"missing {manifest_path.name} in {source}",
-            hint="Create a vodapkg.toml manifest (see examples/hello-native/vodapkg.toml).",
-        )
+        return detect_source_manifest(source)
     with manifest_path.open("rb") as fh:
         try:
             raw = tomllib.load(fh)

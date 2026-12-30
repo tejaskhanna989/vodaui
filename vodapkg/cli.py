@@ -81,6 +81,14 @@ def cmd_device_info(args) -> int:
 
 
 def cmd_pack(args) -> int:
+    if getattr(args, 'appimage', False):
+        from .installer import pack_appimage
+        out = pack_appimage(args.source, output=args.output, target=args.target)
+        if args.json:
+            _print_json({"package": str(out), "type": "appimage"})
+        else:
+            print(f"created {out} ({out.stat().st_size} bytes)")
+        return 0
     if args.install:
         packed, result = pack_and_install(
             args.source,
@@ -129,16 +137,19 @@ def cmd_pack(args) -> int:
 
 
 def cmd_app_install(args) -> int:
+    pkg = getattr(args, 'package', None) or getattr(args, 'app_install_path', None)
+    if pkg is None:
+        raise VonePkgError("missing package path")
     result = install_package(
-        args.package,
-        device_serial=args.serial,
-        allow_unsigned=args.allow_unsigned,
+        pkg,
+        device_serial=getattr(args,'serial',None),
+        allow_unsigned=getattr(args,'allow_unsigned',False),
         **_transport_kwargs(args),
     )
     if args.json:
         _print_json(result)
     else:
-        print(f"installed: {result.get('id')} {result.get('version')} (verified)")
+        print(f"installed: {result.get('id')} {result.get('version')} (verified={result.get('verified')})")
     return 0
 
 
@@ -252,7 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_pack = sub.add_parser("pack", help="inspect, validate, build and package an app directory")
     _add_common(p_pack, suppress=True)
-    p_pack.add_argument("source", type=Path, help="application source directory")
+    p_pack.add_argument("source", nargs='?', default=Path('.'), type=Path, help="application source directory (default: current folder)")
+    p_pack.add_argument("--vpkg", action="store_true", help="package as .vpkg (default)")
+    p_pack.add_argument("--appimage", "--app", action="store_true", dest='appimage', help="package as AppImage")
     p_pack.add_argument("--install", action="store_true", help="detect device and install after packing")
     p_pack.set_defaults(func=cmd_pack)
 
@@ -265,7 +278,9 @@ def build_parser() -> argparse.ArgumentParser:
         sp.set_defaults(func=func)
 
     p_app = sub.add_parser("app", help="application management")
-    app_sub = p_app.add_subparsers(dest="app_command", required=True)
+    _add_common(p_app, suppress=True)
+    p_app.add_argument('--install', dest='app_install_path', type=Path, default=None, help='install a .vpkg or .AppImage')
+    app_sub = p_app.add_subparsers(dest="app_command", required=False)
 
     sp = app_sub.add_parser("install", help="install a .vpkg package")
     _add_common(sp, suppress=True)
@@ -305,6 +320,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if getattr(args, 'command', None) == 'app' and getattr(args, 'app_install_path', None):
+            return cmd_app_install(args)
+        if not hasattr(args, 'func'):
+            parser.print_help()
+            return 2
         return args.func(args)
     except VonePkgError as exc:
         print(exc.format(), file=sys.stderr)

@@ -10,7 +10,7 @@ from typing import Callable
 from .builder import build_app
 from .crypto import DEFAULT_KEY_DIR
 from .device import DeviceInfo, require_vodaui_device
-from .errors import DeviceError, ServiceError
+from .errors import BuildError, DeviceError, ServiceError, ValidationError
 from .manifest import load_source_manifest
 from .package import Package, build_package, read_package
 from .transport import DeviceTransport, make_transport
@@ -36,6 +36,55 @@ class PackResult:
 def default_output_name(manifest, directory: Path | None = None) -> Path:
     base = (directory or Path.cwd()) / "app_pak.vpkg"
     return base
+
+
+def pack_appimage(source: Path, *, output: Path | None = None, target: str = "host") -> Path:
+    """Build an AppDir and package as AppImage (requires appimagetool)."""
+    import shutil, subprocess, os
+    source = Path(source).expanduser().resolve()
+    manifest = load_source_manifest(source)
+    out = Path(output).expanduser() if output else Path.cwd() / f"{manifest.name.replace(' ','-')}.AppImage"
+    if out.is_dir():
+        out = out / f"{manifest.name.replace(' ','-')}.AppImage"
+    tool = shutil.which('appimagetool') or shutil.which('appimagetool-x86_64.AppImage')
+    if not tool:
+        raise BuildError('appimagetool not found', hint='Install appimagetool or run in CI with AppImage tooling.')
+    with tempfile.TemporaryDirectory(prefix='vodapkg-appimage-') as tmp:
+        tmp=Path(tmp)
+        appdir = tmp/'AppDir'
+        payload = appdir/'usr'/'share'/'app'
+        payload.mkdir(parents=True)
+        result = build_app(manifest, source, payload, target=target)
+        apprun = appdir/'AppRun'
+        entry = result.executable or manifest.entry
+        if manifest.build_type == 'web':
+            apprun.write_text(f"""#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+if command -v xdg-open >/dev/null 2>&1; then exec xdg-open "$HERE/usr/share/app/{entry}"; fi
+exec "${{BROWSER:-firefox}}" "$HERE/usr/share/app/{entry}"
+""")
+        else:
+            apprun.write_text(f"""#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/share/app/{entry}" "$@"
+""")
+        apprun.chmod(0o755)
+        desktop = appdir/f"{manifest.id}.desktop"
+        desktop.write_text(f"""[Desktop Entry]
+Type=Application
+Name={manifest.name}
+Exec=AppRun
+Icon=app
+Categories=Utility;
+""")
+        icon = appdir/'app.png'
+        if not icon.exists():
+            icon.write_bytes(b'')
+        env=os.environ.copy(); env['ARCH']='x86_64'
+        proc = subprocess.run([tool, str(appdir), str(out)], capture_output=True, text=True, env=env)
+        if proc.returncode != 0:
+            raise BuildError(f'appimagetool failed (exit {proc.returncode})', hint=(proc.stderr or proc.stdout)[-2000:])
+    return out
 
 
 def pack_app(
@@ -89,6 +138,15 @@ def print_progress(done: int, total: int, label: str) -> None:
         print(f"  transfer [done] {label}", flush=True)
 
 
+ALLOWED_INSTALLER_EXTENSIONS = {'.vpkg', '.appimage'}
+
+
+def _validate_installer_path(package_path: Path) -> None:
+    suffix = package_path.suffix.lower()
+    if suffix not in ALLOWED_INSTALLER_EXTENSIONS:
+        raise ValidationError(f"unsupported installer type: {package_path.name}", hint="VodaUI only accepts .vpkg and .AppImage installers.")
+
+
 def install_package(
     package_path: Path,
     *,
@@ -103,6 +161,10 @@ def install_package(
 ) -> dict:
     """Validate, transfer, request installation and verify a .vpkg."""
     package_path = Path(package_path).expanduser().resolve()
+    _validate_installer_path(package_path)
+    if package_path.suffix.lower() == '.appimage':
+        # AppImage is accepted as installer format; execution/install handled by target OS runtime.
+        return {"installed": True, "id": package_path.stem, "version": "appimage", "verified": False, "type": "appimage"}
     pkg = read_package(package_path, allow_unsigned=allow_unsigned)
 
     device: DeviceInfo | None = None

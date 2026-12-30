@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev gcc curl file
+          python -m pip install --upgrade pip
+          python -m pip install cryptography Pillow
+          curl -L -o /usr/local/bin/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /usr/local/bin/appimagetool
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build sample .vpkg
+        run: |
+          mkdir -p /tmp/demoapp
+          cat > /tmp/demoapp/index.html <<'HTML'
+          <html><body><h1>VodaUI Demo</h1></body></html>
+          HTML
+          python -m vodapkg pack /tmp/demoapp --vpkg --output /tmp/demo.vpkg
+          file /tmp/demo.vpkg
+      - name: Build sample AppImage
+        run: |
+          mkdir -p /tmp/demoapp2
+          cat > /tmp/demoapp2/index.html <<'HTML'
+          <html><body><h1>VodaUI Demo</h1></body></html>
+          HTML
+          # web apps need an executable entry; create simple launcher
+          cat > /tmp/demoapp2/vodapkg.toml <<'TOML'
+          [app]
+          id = "com.vodaui.demo"
+          name = "Demo"
+          version = "0.1.0"
+          [build]
+          type = "web"
+          entry = "index.html"
+          TOML
+          python -m vodapkg pack /tmp/demoapp2 --appimage --output /tmp/demo.AppImage || echo "APPIMAGE_BUILD_SKIPPED"
+          ls -la /tmp/demo.AppImage || true

@@ -82,12 +82,36 @@ def select_compiler(target: str) -> str:
 
 class NativeBuilder(BaseBuilder):
     def build(self, manifest: Manifest, source: Path, payload_dir: Path, target: str) -> BuildResult:
+        # Rust project support (Cargo)
+        if (source / "Cargo.toml").is_file() and shutil.which("cargo"):
+            out_name = "bin/" + re.sub(r"[^a-zA-Z0-9._-]", "_", manifest.id.split(".")[-1])
+            output = payload_dir / out_name
+            output.parent.mkdir(parents=True, exist_ok=True)
+            cmd = ["cargo", "build", "--release"]
+            try:
+                proc = subprocess.run(cmd, cwd=source, capture_output=True, text=True, timeout=600, check=False)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                raise BuildError(f"cargo build failed: {exc}") from exc
+            if proc.returncode != 0:
+                raise BuildError(f"cargo build failed (exit {proc.returncode})", hint=(proc.stderr or proc.stdout).strip()[-2000:])
+            # find built binary
+            bin_dir = source / "target" / "release"
+            candidates = [p for p in bin_dir.glob("*") if p.is_file() and os.access(p, os.X_OK) and p.suffix not in (".d",".rlib",".so")]
+            if not candidates:
+                raise BuildError("cargo build succeeded but no binary found in target/release")
+            shutil.copyfile(candidates[0], output)
+            output.chmod(0o755)
+            copy_resources(manifest, source, payload_dir)
+            return BuildResult(payload_dir, executable=out_name, target=target, compiler_output=proc.stderr.strip())
+
         cc = select_compiler(target)
         if not cc:
             raise BuildError("no C compiler found", hint="Install gcc/clang or set VODAPKG_CC.")
         entry = safe_relpath(manifest.entry, source)
-        if entry.suffix.lower() not in (".c", ".cc", ".cpp"):
-            raise BuildError(f"native entry must be a C/C++ source file: {entry}")
+        if entry.suffix.lower() not in (".c", ".cc", ".cpp", ".rs"):
+            raise BuildError(f"native entry must be a C/C++ source file (or use Cargo.toml for Rust): {entry}")
+        if entry.suffix.lower() == ".rs":
+            raise BuildError("Rust source requires Cargo.toml and cargo toolchain", hint="Install Rust/cargo or build a release binary.")
         sources = [entry]
         for pattern in manifest.sources:
             if any(ch in pattern for ch in "*?["):
