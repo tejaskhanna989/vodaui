@@ -13,7 +13,7 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y busybox-static qemu-system-x86 grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf gcc
+          sudo apt-get install -y busybox-static qemu-system-x86 grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools ovmf gcc libsdl2-dev
       - name: Build x86_64 image
         run: |
           chmod +x build/os/*.sh build/os/initramfs-init

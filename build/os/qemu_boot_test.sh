@@ -11,15 +11,20 @@ if [ ! -f "$KERNEL" ] || [ ! -f "$INITRD" ]; then
   echo "missing build artifacts" >&2; exit 2
 fi
 
-timeout 90s qemu-system-x86_64 \
-  -m 512M \
+timeout 120s qemu-system-x86_64 \
+  -m 1024M \
   -kernel "$KERNEL" \
   -initrd "$INITRD" \
   -append "console=ttyS0 panic=1" \
-  -nographic -serial mon:stdio -no-reboot \
+  -device virtio-gpu-pci \
+  -display none \
+  -serial mon:stdio -no-reboot \
   >"$LOG" 2>&1 || true
 
 for m in VODAUI_INITRD_OK VODAUI_USERSPACE_OK VODAUI_READY; do
   if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISSING:$m"; exit 1; fi
+done
+for m in VODAUI_SERVICE_STARTED VODAUI_DESKTOP_STARTED; do
+  if grep -q "$m" "$LOG"; then echo "FOUND:$m"; else echo "MISS:$m"; fi
 done
 echo "QEMU_X86_64_BOOT_OK"

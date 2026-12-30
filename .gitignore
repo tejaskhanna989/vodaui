@@ -8,3 +8,5 @@ artifacts/
 .DS_Store
 *.log
 app_pak.vpkg
+
+/shell/vodaui-desktop

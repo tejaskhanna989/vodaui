@@ -46,6 +46,17 @@ if command -v gcc >/dev/null 2>&1; then
   gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-serviced" "$ROOT/system/vodaui_serviced.c" || true
   gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-ui-headless" "$ROOT/shell/vodaui-ui-headless.c" -I"$ROOT/shell" || true
   gcc -O2 -Wall -Wextra -std=c11 -o "$SYSROOT/usr/bin/vodaui-probe" "$ROOT/system/vodaui_probe.c" || true
+  if pkg-config --exists sdl2 2>/dev/null; then
+    gcc -O2 -Wall -Wextra -std=c11 $(pkg-config --cflags sdl2) -o "$SYSROOT/usr/bin/vodaui-desktop" "$ROOT/shell/vodaui-desktop.c" $(pkg-config --libs sdl2) -lm || true
+    mkdir -p "$SYSROOT/usr/lib" "$SYSROOT/lib64" "$SYSROOT/lib/x86_64-linux-gnu"
+    # copy SDL2 and basic runtime libs (best effort)
+    for lib in $(ldd "$SYSROOT/usr/bin/vodaui-desktop" 2>/dev/null | awk '{print $3}' | grep '^/'); do
+      cp -n "$lib" "$SYSROOT/usr/lib/" 2>/dev/null || true
+    done
+    # copy dynamic loader if needed
+    LOADER=$(ldd "$SYSROOT/usr/bin/vodaui-desktop" 2>/dev/null | awk '/ld-linux/{print $1}' | grep '^/')
+    if [ -n "$LOADER" ] && [ -f "$LOADER" ]; then mkdir -p "$SYSROOT$(dirname "$LOADER")"; cp -n "$LOADER" "$SYSROOT$LOADER" 2>/dev/null || true; fi
+  fi
 fi
 
 ( cd "$SYSROOT" && find . | cpio -H newc -o 2>/dev/null | gzip -9 > "$OUT/initramfs.cpio.gz" )
